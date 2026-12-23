@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>어린이 연산 놀이터</title>
+<meta name="description" content="뛰어세기, 10 만들기, 곱셈구구를 놀이로 익히는 어린이 수학 게임 모음입니다.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#e9e48a}
+body{margin:0;min-height:100vh;min-height:100dvh;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#4e3420;background:radial-gradient(ellipse 46% 30% at 10% 4%,rgba(255,236,190,.9),rgba(255,236,190,0) 70%),radial-gradient(ellipse 60% 34% at 50% 108%,rgba(110,170,70,.55),rgba(110,170,70,0) 70%),linear-gradient(180deg,#fff4d2 0,#f0eb9c 34%,#d9e583 66%,#b5d36a 100%);background-attachment:fixed}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,6vw,56px) 18px 40px}
+h1{margin:0 0 8px;text-align:center;font-size:clamp(28px,6vw,40px);color:#e8553a;text-shadow:0 2px 0 #fff,0 4px 8px rgba(120,70,20,.3)}
+p.sub{margin:0 0 28px;text-align:center;font-size:clamp(15px,3.6vw,19px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+a.card{display:block;padding:22px 20px;text-decoration:none;color:inherit;background:#fffaf0;border:2px solid #b78a56;border-radius:22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.65),0 3px 0 rgba(150,105,55,.28),0 7px 14px rgba(150,105,55,.16)}
+a.card:active{transform:translateY(2px)}
+a.card:focus-visible{outline:3px solid #b9812f;outline-offset:3px}
+.card h2{margin:0 0 6px;font-size:22px}
+.card p{margin:0;font-size:16px;line-height:1.55;color:#7a5a3a}
+.card.b{background:linear-gradient(180deg,#ffe0d9,#f6b0a4)}
+.card.m{background:linear-gradient(180deg,#f3e2cd,#d9b88f)}
+footer{margin-top:28px;text-align:center;font-size:14px;color:#6b4d30}
+</style>
+</head>
+<body>
+<main>
+ <h1>어린이 연산 놀이터</h1>
+ <p class="sub">하고 싶은 놀이를 골라요</p>
+ <div class="grid">
+  <a class="card b" href="./balloon/"><h2>뛰어세기 풍선 터트리기</h2><p>풍선을 눌러 뛰어 세고, 10 만들기와 곱셈구구도 연습해요.</p></a>
+  <a class="card m" href="./mole/"><h2>두더지 곱셈</h2><p>정답이 적힌 두더지를 잡으며 2학년 곱셈을 익혀요.</p></a>
+ </div>
+ <footer>로그인도, 개인정보 수집도 없어요. 점수는 이 기기에만 저장돼요.</footer>
+</main>
+</body>
+</html>
