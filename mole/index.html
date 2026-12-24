@@ -80,6 +80,8 @@ button:focus-visible{outline:4px solid #1a5fd0; outline-offset:3px}
 
 .overlay{position:fixed; top:0; right:0; bottom:0; left:0; z-index:10; display:grid; place-items:center; padding:16px; background:rgba(42,32,24,.55); overflow-y:auto}
 .panel{width:100%; max-width:420px; background:var(--card); border:4px solid var(--soil-dk); border-radius:26px; padding:22px 18px 20px; text-align:center; box-shadow:0 7px 0 var(--soil-dk)}
+.panel img.logo{display:block;width:84px;height:auto;margin:0 auto 8px}
+@media (max-height:480px){.panel img.logo{display:none}}
 .panel h1,.panel h2{margin:0; font-weight:400; font-size:42px; line-height:1.1}
 .panel p{margin:8px 0 0}
 .chips{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:16px 0 4px}
@@ -148,6 +150,7 @@ html,body{min-height:var(--vh)}
 
 <div class="overlay" id="menu">
   <div class="panel" role="dialog" aria-labelledby="menuTitle">
+    <img class="logo" src="../balloon/logo.png" alt="PlayFACTO by Mathtian" width="84" height="82">
     <h1 id="menuTitle">두더지 곱셈</h1>
     <p>문제의 답이 적힌 두더지를 콕 눌러요.</p>
     <p class="small">틀려도 괜찮아요. 60초 동안 많이 맞혀 봐요.</p>
