@@ -720,7 +720,7 @@ body[data-st="5"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not
 body[data-st="6"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#86d46f,#4aa33c)!important;border-color:rgba(40,100,30,.5)!important}
 body[data-st="7"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#b894e6,#8a5ccb)!important;border-color:rgba(70,30,130,.5)!important}
 body[data-st="10"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#62d6c4,#2ea594)!important;border-color:rgba(20,100,90,.5)!important}
-/* 두 풍선으로 10 만들기 */
+/* 폭탄 10 만들기 */
 #sh{max-width:900px;margin:0 auto;padding:6px 10px 24px;user-select:none;-webkit-user-select:none}
 #sh .shtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 #sh .shbtn{font:inherit;font-weight:800;font-size:18px;padding:8px 16px;border-radius:999px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;box-shadow:0 3px 0 rgba(150,105,55,.28);cursor:pointer}
@@ -730,8 +730,10 @@ body[data-st="10"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):no
 #sh .shq b{display:inline-block;min-width:1.4em;padding:0 .2em;border-radius:.3em;background:#ffe3a0;margin:0 .1em}
 #sh .shq b.t{background:#e9e2d0}#sh .shq b.g{background:#c9f0c0}#sh .shq b.r{background:#f6c0c0}
 #sh .shfield{position:relative;overflow:hidden;height:clamp(260px,calc(var(--vh,700px) - 230px),640px);border:2px solid #b78a56;border-radius:22px;background:rgba(214,238,250,.6);touch-action:manipulation}
-#sh .shb{position:absolute;left:0;top:0;border-radius:50% 50% 48% 48%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset -6px -8px 0 rgba(0,0,0,.08),0 3px 6px rgba(0,0,0,.18);cursor:pointer;will-change:transform;z-index:2}
-#sh .shb::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:10px solid var(--bc,#e55)}
+#sh .shb{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle at 32% 30%,#7d8494 0,#3a3f4c 38%,#1d2029 100%);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.25);cursor:pointer;will-change:transform;z-index:2}
+#sh .shb::before{content:"";position:absolute;left:50%;top:-6px;width:36%;height:11px;margin-left:-18%;border-radius:4px;background:var(--bc,#e55)}
+#sh .shb::after{content:"✦";position:absolute;left:56%;top:-19px;font-size:18px;line-height:1;color:#ffb300;text-shadow:0 0 6px #ff6a00}
+#sh .shfx{position:absolute;z-index:5;pointer-events:none;line-height:1;text-shadow:0 0 6px rgba(255,160,0,.7)}
 #sh .shb.pop{scale:1.6;opacity:0;transition:scale .25s ease-out,opacity .25s ease-out;pointer-events:none}
 #sh .shcan{position:absolute;left:50%;bottom:4px;width:60px;height:60px;margin-left:-30px;z-index:3;pointer-events:none}
 #sh .shcan svg{width:100%;height:100%}
@@ -741,6 +743,11 @@ body[data-st="10"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):no
 #sh .shmsg.bad{color:#c0392b}
 #sh .shend{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(255,250,240,.94);text-align:center;font-weight:800;color:#4e3420;z-index:6}
 #sh .shend .bs{font-size:48px}
+/* 폭탄 10 만들기: 수채화 동화풍 (배경은 고정 그림, 움직이는 요소에는 filter 사용 안 함) */
+#sh .shfield{border:3px solid #c7a8c9;border-radius:30px 26px 34px 24px;box-shadow:inset 0 0 38px rgba(255,255,255,.85),0 6px 18px rgba(120,90,140,.22);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='xMidYMid meet'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23fff3c4' opacity='.25'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23fff3c4' opacity='.4'/%3E%3Cpath fill='%23ffe9a0' d='M62 24A28 28 0 1 0 76 68A23 23 0 0 1 62 24Z'/%3E%3C/svg%3E") right 16px top 14px/78px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpath fill='%23b9d8c2' opacity='.75' d='M0 70C50 30 100 40 150 66S260 96 310 56S380 40 400 52V140H0Z'/%3E%3Cpath fill='%239cc7a8' opacity='.7' d='M0 104C60 70 130 82 190 104S320 118 400 84V140H0Z'/%3E%3Cpath fill='%237fb08f' opacity='.55' d='M0 124C80 104 160 122 240 126S350 108 400 118V140H0Z'/%3E%3Cg fill='%23f4a9c0'%3E%3Ccircle cx='42' cy='118' r='4'/%3E%3Ccircle cx='55' cy='126' r='3'/%3E%3Ccircle cx='332' cy='112' r='4'/%3E%3Ccircle cx='348' cy='124' r='3'/%3E%3C/g%3E%3Cg fill='%23fff2a8'%3E%3Ccircle cx='90' cy='122' r='3'/%3E%3Ccircle cx='292' cy='128' r='3'/%3E%3C/g%3E%3C/svg%3E") center bottom/100% 34% no-repeat,radial-gradient(ellipse at 18% 22%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 26%),radial-gradient(ellipse at 62% 46%,rgba(255,255,255,.6) 0,rgba(255,255,255,0) 24%),radial-gradient(ellipse at 85% 68%,rgba(250,196,214,.65) 0,rgba(250,196,214,0) 42%),radial-gradient(ellipse at 8% 62%,rgba(196,180,236,.6) 0,rgba(196,180,236,0) 46%),linear-gradient(#b7c9f0 0,#cfe3f6 38%,#fbe4e6 70%,#fff1d6 100%)}
+#sh .shq,#sh .shstat,#sh .shbtn{background:linear-gradient(135deg,#fffdf8,#fdeef2 55%,#eef3fd);border-color:#c7a8c9;color:#5b4668;box-shadow:0 3px 10px rgba(120,90,140,.18)}
+#sh .shmsg{color:#5b4668}
+#sh .shb{border-radius:52% 48% 50% 50%/50% 52% 48% 50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) 34%),radial-gradient(circle at 70% 74%,var(--bc) 0,transparent 62%),radial-gradient(circle,#6f6796 0,#585080 62%,#746b9e 100%);box-shadow:0 0 0 3px rgba(255,255,255,.45),0 0 14px 3px rgba(111,103,150,.35);text-shadow:0 1px 4px rgba(40,25,60,.85)}
 :root:root .mode[data-mode="16"]{background:#cfe9f7!important}
 /* 수의 순서 */
 #so{max-width:960px;margin:0 auto;padding:6px 10px 24px;user-select:none;-webkit-user-select:none;color:#4e3420}
@@ -1723,8 +1730,8 @@ var b15=document.querySelector('.mode[data-mode="15"]'),qa=$('qa');
 if(!b15||!qa)return;
 var b16=b15.cloneNode(false);b16.className='mode';b16.setAttribute('data-mode','16');
 var e2=document.createElement('span');e2.className='em';e2.textContent='🎯';b16.appendChild(e2);
-b16.appendChild(document.createTextNode('두 풍선으로 10 만들기'));
-var sm=document.createElement('small');sm.textContent='떨어지는 풍선 2개를 쏘요';b16.appendChild(sm);
+b16.appendChild(document.createTextNode('폭탄 10 만들기'));
+var sm=document.createElement('small');sm.textContent='떨어지는 폭탄 2개를 쏘요';b16.appendChild(sm);
 b15.parentNode.insertBefore(b16,b15.nextSibling);
 var sh=document.createElement('section');sh.id='sh';sh.className='hide';
 sh.innerHTML='<div class="shtop"><button type="button" class="shbtn" id="shBack">‹ 메뉴</button><div class="shstat" id="shStat"></div><div class="shhp" id="shHp"></div></div><div class="shq" id="shQ"></div><div class="shfield" id="shField"></div><div class="shmsg" id="shMsg"></div>';
@@ -1742,7 +1749,7 @@ function stat(){$('shStat').textContent='터트림 '+G.done+'/'+G.total}
 function hearts(){var s='';for(var i=0;i<3;i++)s+=(i<G.hp?'❤️':'🤍');$('shHp').textContent=s}
 function setQ(a,b,ok){var c=ok===true?'g':(ok===false?'r':'t');$('shQ').innerHTML='<b class="'+c+'">'+(a==null?'?':a)+'</b> + <b class="'+c+'">'+(b==null?'?':b)+'</b> = <b>10</b>'}
 function clearBalls(){G.balls.forEach(function(b){if(b.el.parentNode)b.el.parentNode.removeChild(b.el)});G.balls=[];G.pick=[];var o=field.querySelectorAll('.sha');for(var i=0;i<o.length;i++)o[i].remove()}
-/* 다음 풍선 숫자: 합이 10인 짝을 섞어서 내보냄. 고른 풍선의 짝이 화면에 없으면 바로 내보냄 */
+/* 다음 폭탄 숫자: 합이 10인 짝을 섞어서 내보냄. 고른 폭탄의 짝이 화면에 없으면 바로 내보냄 */
 function nextNum(){
  if(G.pick.length===1){var need=10-G.pick[0].n;if(!G.balls.some(function(b){return !b.dead&&b.n===need}))return need}
  if(!G.q.length){for(var i=0;i<3;i++){var a=1+rnd(9);G.q.push(a,10-a)}shuffle(G.q)}
@@ -1753,8 +1760,8 @@ function addBall(y){
  do{c=rnd(cols)}while(G.lane.indexOf(c)>=0);
  G.lane.push(c);if(G.lane.length>2)G.lane.shift();
  var el=document.createElement('div');el.className='shb';el.textContent=n;
- el.style.width=sz+'px';el.style.height=Math.round(sz*1.18)+'px';el.style.fontSize=Math.round(sz*.52)+'px';el.style.background=BC[n];el.style.setProperty('--bc',BC[n]);
- var o={el:el,n:n,sz:sz,h:Math.round(sz*1.18),x:G.fw*(c+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:y==null?-sz*1.4:y,dead:false};
+ el.style.width=sz+'px';el.style.height=sz+'px';el.style.fontSize=Math.round(sz*.52)+'px';el.style.setProperty('--bc',BC[n]);
+ var o={el:el,n:n,sz:sz,h:sz,x:G.fw*(c+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:y==null?-sz*1.4:y,dead:false};
  el.style.transform='translate('+o.x+'px,'+o.y+'px)';
  el.addEventListener('pointerdown',function(e){e.preventDefault();shoot(o)});
  field.appendChild(el);G.balls.push(o);
@@ -1763,7 +1770,7 @@ function fill(){
  clearBalls();G.q=[];G.lane=[];G.wait=0;
  G.fw=field.clientWidth;G.fh=field.clientHeight;
  for(var i=6;i>=1;i--)addBall(G.fh*(i-1)/10);
- setQ(null,null);msg('풍선을 두 개씩 쏘아서 10을 여러 번 만들어요!');
+ setQ(null,null);msg('폭탄을 두 개씩 쏘아서 10을 여러 번 만들어요!');
 }
 function loop(t){
  if(!G.on)return;
@@ -1788,12 +1795,30 @@ function shoot(b){
  tn('sawtooth',900,300,.18,.12);
  later(function(){
   if(ar.parentNode)ar.parentNode.removeChild(ar);
-  b.el.classList.add('pop');tn('sine',650,180,.14,.3);say(DG[b.n]);
+  b.el.classList.add('pop');stars(tx,b.y+b.h/2);fireworkS();say(DG[b.n]);
   setTimeout(function(){if(b.el.parentNode)b.el.parentNode.removeChild(b.el)},300);
   if(nth===2)judge();
   else if(G.pick.length===1){setQ(b.n,null);msg(b.n+' 와 더해서 10이 되는 수를 찾아요');}
  },200);
 }
+/* 맞은 자리에서 별이 터져 아래로 쏟아짐 */
+function stars(x,y){
+ for(var i=0;i<18;i++){
+  var d=document.createElement('span');if(!d.animate)return;
+  d.className='shfx';d.textContent=i%3?'★':'✦';d.style.color=['#ffd86b','#ff9fc4','#8fc4f2','#a8dba8','#c3a6ee'][i%5];
+  d.style.left=x+'px';d.style.top=y+'px';d.style.fontSize=(14+rnd(16))+'px';field.appendChild(d);
+  var g=Math.PI*2*i/18,m=40+rnd(50),dx=Math.cos(g)*m,dy=Math.sin(g)*m;
+  d.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(1.2)',opacity:1,offset:.45},{transform:'translate('+dx*1.3+'px,'+(dy+110)+'px) rotate(220deg) scale(.6)',opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
+  setTimeout(d.remove.bind(d),950);
+ }
+}
+/* 폭죽 소리: 펑 + 타닥타닥 */
+var nb=null;
+function crack(dl,len,v,hz){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);var c=nb.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+ var t=ac.currentTime+dl,o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();o.buffer=nb;f.type='lowpass';f.frequency.value=hz;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}}
+function fireworkS(){tn('sine',160,45,.3,.4);crack(0,.35,.5,2200);for(var i=0;i<8;i++)crack(.12+i*.055+Math.random()*.03,.05,.22,8000)}
 function judge(){
  var p=G.pick[0],q=G.pick[1],a=p.n,b=q.n,s=a+b;G.lock=true;
  if(s===10){
@@ -2631,7 +2656,7 @@ if(!a||!b)return;const m=document.createComment('');a.replaceWith(m);b.replaceWi
 :root:root:root:root #menu .modes .mode{box-shadow:inset 0 0 0 200px rgba(255,255,255,.25)!important}
 </style>
 <style>
-/* 휴대폰 '두 풍선으로 10 만들기': 게임 영역이 화면 안에 들어오게 */
+/* 휴대폰 '폭탄 10 만들기': 게임 영역이 화면 안에 들어오게 */
 @media (max-width:600px){:root:root:root #sh .shfield{height:clamp(240px,calc(100vh - 290px),640px)!important}
 @supports (height:100dvh){:root:root:root #sh .shfield{height:clamp(240px,calc(100dvh - 290px),640px)!important}}}
 </style>
@@ -2661,6 +2686,14 @@ body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;ma
 @media (max-width:600px){
 :root:root:root body #home .lvgrid{zoom:1!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
 :root:root:root body #home .lvgrid .lvc{zoom:.42;width:100%!important;min-width:0!important;margin:0!important}
+}
+</style>
+<style>
+/* 휴대폰 '거꾸로 수의 순서': 로고를 숨기고 전체를 위로 */
+@media (max-width:600px){
+:root:root:root body:has(#so:not(.hide)) #hd#hd{display:none!important}
+:root:root:root body:has(#so:not(.hide)) #app#app{padding:0!important}
+:root:root:root body:has(#so:not(.hide)) #so#so{margin-top:0!important;padding-top:6px!important}
 }
 </style>
 <style>
