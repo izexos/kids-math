@@ -720,7 +720,7 @@ body[data-st="5"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not
 body[data-st="6"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#86d46f,#4aa33c)!important;border-color:rgba(40,100,30,.5)!important}
 body[data-st="7"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#b894e6,#8a5ccb)!important;border-color:rgba(70,30,130,.5)!important}
 body[data-st="10"] #game #grid:not(.g10) .cell:not(.vis):not(.cur):not(.hint):not(.pulse):not(.ok):not(.count){background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 40%),linear-gradient(160deg,#62d6c4,#2ea594)!important;border-color:rgba(20,100,90,.5)!important}
-/* 두 수로 10 만들기 */
+/* 두 풍선으로 10 만들기 */
 #sh{max-width:900px;margin:0 auto;padding:6px 10px 24px;user-select:none;-webkit-user-select:none}
 #sh .shtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 #sh .shbtn{font:inherit;font-weight:800;font-size:18px;padding:8px 16px;border-radius:999px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;box-shadow:0 3px 0 rgba(150,105,55,.28);cursor:pointer}
@@ -1723,7 +1723,7 @@ var b15=document.querySelector('.mode[data-mode="15"]'),qa=$('qa');
 if(!b15||!qa)return;
 var b16=b15.cloneNode(false);b16.className='mode';b16.setAttribute('data-mode','16');
 var e2=document.createElement('span');e2.className='em';e2.textContent='🎯';b16.appendChild(e2);
-b16.appendChild(document.createTextNode('두 수로 10 만들기'));
+b16.appendChild(document.createTextNode('두 풍선으로 10 만들기'));
 var sm=document.createElement('small');sm.textContent='떨어지는 풍선 2개를 쏘요';b16.appendChild(sm);
 b15.parentNode.insertBefore(b16,b15.nextSibling);
 var sh=document.createElement('section');sh.id='sh';sh.className='hide';
@@ -2610,7 +2610,7 @@ if(!a||!b)return;const m=document.createComment('');a.replaceWith(m);b.replaceWi
 :root:root:root:root #menu .modes .mode{box-shadow:inset 0 0 0 200px rgba(255,255,255,.25)!important}
 </style>
 <style>
-/* 휴대폰 '두 수로 10 만들기': 게임 영역이 화면 안에 들어오게 */
+/* 휴대폰 '두 풍선으로 10 만들기': 게임 영역이 화면 안에 들어오게 */
 @media (max-width:600px){:root:root:root #sh .shfield{height:clamp(240px,calc(100vh - 290px),640px)!important}
 @supports (height:100dvh){:root:root:root #sh .shfield{height:clamp(240px,calc(100dvh - 290px),640px)!important}}}
 </style>
