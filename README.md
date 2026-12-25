@@ -8,7 +8,7 @@
 | `balloon/` | 뛰어세기 풍선 터트리기 (10 만들기, 곱셈구구, 두더지 포함) |
 | `balloon/frac/` | 분수·소수 마스터 (고학년: 분수 크기 비교, 덧셈·뺄셈, 소수 비교) |
 | `mole/` | 두더지 곱셈 (2학년 곱셈) |
-| `_headers` | 보안 헤더 (Cloudflare Pages / Netlify 에서 적용) |
+| `balloon/_headers` | 보안 헤더 (Cloudflare Pages / Netlify 에서 적용) |
 
 ## 배포 (Cloudflare Pages, 무료)
 1. Cloudflare 무료 계정 만들기 (2단계 인증 켜기)
