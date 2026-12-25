@@ -2650,5 +2650,10 @@ body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;ma
 :root:root:root body #menu#menu>h1{margin:0 0 4px!important}
 }
 </style>
+<style>
+/* 메뉴의 제목과 안내 문구 삭제 */
+:root:root:root body #menu#menu>h1,:root:root:root body #menu#menu .box h2:has(+ .modes){display:none!important}
+@media (max-width:600px){:root:root:root body #menu #toHome#toHome{margin-bottom:18px!important}}
+</style>
 </body>
 </html>
