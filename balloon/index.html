@@ -2722,5 +2722,18 @@ var st=document.createElement('style');st.textContent='body:not(:has(#home:not(.
 document.body.appendChild(b);
 })();
 </script>
+<script>
+/* 메뉴에 '숫자 비행대' 버튼 (별도 페이지 /plane/) */
+(function(){
+var a=document.querySelector('.mode[data-mode="16"]');
+if(!a)return;
+var b=a.cloneNode(false);b.className='mode';b.setAttribute('data-mode','plane');
+var e=document.createElement('span');e.className='em';e.textContent='✈️';b.appendChild(e);
+b.appendChild(document.createTextNode('숫자 비행대'));
+var sm=document.createElement('small');sm.textContent='비행기로 정답 맞히기';b.appendChild(sm);
+b.onclick=function(){location.href='/plane/'};
+a.parentNode.insertBefore(b,a.nextSibling);
+})();
+</script>
 </body>
 </html>
