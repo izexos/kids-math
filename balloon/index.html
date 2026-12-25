@@ -1736,13 +1736,13 @@ function clearBalls(){G.balls.forEach(function(b){if(b.el.parentNode)b.el.parent
 function spawn(){
  clearBalls();
  var a=1+rnd(9),b=10-a;
- var nums=shuffle([a,b].concat(shuffle([1,2,3,4,5,6,7,8,9].filter(function(n){return n!==a&&n!==b})).slice(0,4)));
+ var nums=shuffle([a,b].concat(shuffle([1,2,3,4,5,6,7,8,9].filter(function(n){return n!==a&&n!==b})).slice(0,7)));
  G.fw=field.clientWidth;G.fh=field.clientHeight;
- var cols=G.fw>=700?6:3,sz=Math.max(64,Math.min(110,Math.round(Math.min(G.fw/(cols+.6),G.fh/3.2))));
+ var cols=G.fw>=700?5:3,sz=Math.max(54,Math.min(92,Math.round(Math.min(G.fw/(cols+1.2),G.fh/4.1))));
  nums.forEach(function(n,i){
   var el=document.createElement('div');el.className='shb';el.textContent=n;
   el.style.width=sz+'px';el.style.height=Math.round(sz*1.18)+'px';el.style.fontSize=Math.round(sz*.5)+'px';el.style.background=BC[n];el.style.setProperty('--bc',BC[n]);
-  var o={el:el,n:n,sz:sz,h:Math.round(sz*1.18),x:G.fw*(i%cols+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:-sz*1.3-(cols===6?[0,.9,.4,1.1,.2,.7][i]:(i<3?i*.3:1.5+(i-3)*.3))*sz,dead:false};
+  var o={el:el,n:n,sz:sz,h:Math.round(sz*1.18),x:G.fw*(i%cols+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:(.5-1.35*Math.floor(i/cols)-.2*(i%2))*sz,dead:false};
   el.style.transform='translate('+o.x+'px,'+o.y+'px)';
   el.addEventListener('pointerdown',function(e){e.preventDefault();shoot(o)});
   field.appendChild(el);G.balls.push(o);
@@ -1752,7 +1752,7 @@ function spawn(){
 function loop(t){
  if(!G.on)return;
  var dt=Math.min(.05,(t-G.last)/1000||0);G.last=t;
- var sp=G.fh/(18-Math.min(6,G.done)),miss=false;
+ var sp=G.fh/(22-Math.min(6,G.done)),miss=false;
  G.balls.forEach(function(b){if(b.dead)return;b.y+=sp*dt;b.el.style.transform='translate('+b.x+'px,'+b.y+'px)';if(b.y+b.h>=G.fh-4)miss=true});
  if(miss&&!G.lock){G.lock=true;tn('triangle',300,120,.3,.25);msg('풍선이 땅에 닿았어요! 다시 해 봐요');later(function(){spawn();G.lock=false},900)}
  G.raf=requestAnimationFrame(loop);
@@ -2599,6 +2599,23 @@ if(!a||!b)return;const m=document.createComment('');a.replaceWith(m);b.replaceWi
 <style>
 /* 게임 버튼 색 연하게: 흰색 25% 덧칠 */
 :root:root:root:root #menu .modes .mode{box-shadow:inset 0 0 0 200px rgba(255,255,255,.25)!important}
+</style>
+<style>
+/* 휴대폰 '두 수로 10 만들기': 게임 영역이 화면 안에 들어오게 */
+@media (max-width:600px){:root:root:root #sh .shfield{height:clamp(240px,calc(100vh - 290px),640px)!important}
+@supports (height:100dvh){:root:root:root #sh .shfield{height:clamp(240px,calc(100dvh - 290px),640px)!important}}}
+</style>
+<style>
+/* 휴대폰 '거꾸로 수의 순서': 숫자판을 화면 아래에 고정 */
+@media (max-width:600px){
+body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;margin:2px auto!important}
+:root:root:root #so{padding-bottom:120px!important}
+:root:root:root #so .sorow{--bh:clamp(36px,calc((100vh - 430px) / 5),60px)!important}
+@supports (height:100dvh){:root:root:root #so .sorow{--bh:clamp(36px,calc((100dvh - 430px) / 5),60px)!important}}
+:root:root:root #so .sopad{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0!important;max-width:none;box-sizing:border-box;grid-template-columns:repeat(6,1fr)!important;gap:6px!important;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#f7eedb;border-top:2px solid #b78a56}
+:root:root:root #so .sokey{height:44px!important;font-size:24px!important}
+}
+@media (max-width:600px) and (max-height:650px){:root:root:root #so .sob{font-size:9px;line-height:11px;top:-9px;right:-6px;padding:0 4px;border-width:1px}:root:root:root #so .sobx{font-size:18px}}
 </style>
 </body>
 </html>
