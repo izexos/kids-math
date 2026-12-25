@@ -2655,5 +2655,18 @@ body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;ma
 :root:root:root body #menu#menu>h1,:root:root:root body #menu#menu .box h2:has(+ .modes){display:none!important}
 @media (max-width:600px){:root:root:root body #menu #toHome#toHome{margin-bottom:18px!important}}
 </style>
+<script>
+/* 카카오톡 안 브라우저 등 음성 읽기가 안 되는 곳: 기본 브라우저로 여는 버튼 */
+(function(){
+var kakao=/KAKAOTALK/i.test(navigator.userAgent);
+if(!kakao&&window.speechSynthesis)return;
+var b=document.createElement('button');b.type='button';b.id='openOut';
+b.textContent=kakao?'🔊 숫자 소리 듣기 (크롬에서 열기)':'🔇 이 브라우저는 숫자 소리가 안 나요. 크롬으로 열어 주세요';
+b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:30;width:max-content;max-width:92%;box-shadow:0 3px 8px rgba(0,0,0,.2);font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:999px;border:2px solid #b78a56;background:#ffe3a0;color:#4e3420';
+if(kakao)b.onclick=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+var st=document.createElement('style');st.textContent='body:not(:has(#home:not(.hide),#menu:not(.hide))) #openOut{display:none!important}';document.head.appendChild(st);
+document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
