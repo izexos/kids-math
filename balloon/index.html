@@ -1731,7 +1731,7 @@ sh.innerHTML='<div class="shtop"><button type="button" class="shbtn" id="shBack"
 qa.parentNode.insertBefore(sh,qa.nextSibling);
 var field=$('shField'),ac=null,BC={1:'#ef5350',2:'#ff9f43',3:'#e8b923',4:'#6cbf6c',5:'#3fa9e6',6:'#6c7ae0',7:'#b57be0',8:'#ec6fa8',9:'#2fb8a0'};
 var DG=['','일','이','삼','사','오','육','칠','팔','구','십'];
-var G={on:false,done:0,total:8,hp:3,wrong:0,balls:[],pick:[],raf:0,last:0,fw:0,fh:0,lock:false,gen:0};
+var G={on:false,done:0,total:12,q:[],wait:0,lane:[],hp:3,wrong:0,balls:[],pick:[],raf:0,last:0,fw:0,fh:0,lock:false,gen:0};
 function rnd(n){return Math.floor(Math.random()*n)}
 function shuffle(l){for(var i=l.length-1;i>0;i--){var j=rnd(i+1),t=l[i];l[i]=l[j];l[j]=t}return l}
 function tn(type,f0,f1,d,v,dl){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var t=ac.currentTime+(dl||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -1742,28 +1742,41 @@ function stat(){$('shStat').textContent='터트림 '+G.done+'/'+G.total}
 function hearts(){var s='';for(var i=0;i<3;i++)s+=(i<G.hp?'❤️':'🤍');$('shHp').textContent=s}
 function setQ(a,b,ok){var c=ok===true?'g':(ok===false?'r':'t');$('shQ').innerHTML='<b class="'+c+'">'+(a==null?'?':a)+'</b> + <b class="'+c+'">'+(b==null?'?':b)+'</b> = <b>10</b>'}
 function clearBalls(){G.balls.forEach(function(b){if(b.el.parentNode)b.el.parentNode.removeChild(b.el)});G.balls=[];G.pick=[];var o=field.querySelectorAll('.sha');for(var i=0;i<o.length;i++)o[i].remove()}
-function spawn(){
- clearBalls();
- var a=1+rnd(9),b=10-a;
- var nums=shuffle([a,b].concat(shuffle([1,2,3,4,5,6,7,8,9].filter(function(n){return n!==a&&n!==b})).slice(0,7)));
+/* 다음 풍선 숫자: 합이 10인 짝을 섞어서 내보냄. 고른 풍선의 짝이 화면에 없으면 바로 내보냄 */
+function nextNum(){
+ if(G.pick.length===1){var need=10-G.pick[0].n;if(!G.balls.some(function(b){return !b.dead&&b.n===need}))return need}
+ if(!G.q.length){for(var i=0;i<3;i++){var a=1+rnd(9);G.q.push(a,10-a)}shuffle(G.q)}
+ return G.q.shift();
+}
+function addBall(y){
+ var n=nextNum(),cols=G.fw>=700?6:4,sz=Math.max(40,Math.min(56,Math.round(Math.min(G.fw/(cols+3),G.fh/7)))),c;
+ do{c=rnd(cols)}while(G.lane.indexOf(c)>=0);
+ G.lane.push(c);if(G.lane.length>2)G.lane.shift();
+ var el=document.createElement('div');el.className='shb';el.textContent=n;
+ el.style.width=sz+'px';el.style.height=Math.round(sz*1.18)+'px';el.style.fontSize=Math.round(sz*.52)+'px';el.style.background=BC[n];el.style.setProperty('--bc',BC[n]);
+ var o={el:el,n:n,sz:sz,h:Math.round(sz*1.18),x:G.fw*(c+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:y==null?-sz*1.4:y,dead:false};
+ el.style.transform='translate('+o.x+'px,'+o.y+'px)';
+ el.addEventListener('pointerdown',function(e){e.preventDefault();shoot(o)});
+ field.appendChild(el);G.balls.push(o);
+}
+function fill(){
+ clearBalls();G.q=[];G.lane=[];G.wait=0;
  G.fw=field.clientWidth;G.fh=field.clientHeight;
- var cols=G.fw>=700?5:3,sz=Math.max(54,Math.min(92,Math.round(Math.min(G.fw/(cols+1.2),G.fh/4.1))));
- nums.forEach(function(n,i){
-  var el=document.createElement('div');el.className='shb';el.textContent=n;
-  el.style.width=sz+'px';el.style.height=Math.round(sz*1.18)+'px';el.style.fontSize=Math.round(sz*.5)+'px';el.style.background=BC[n];el.style.setProperty('--bc',BC[n]);
-  var o={el:el,n:n,sz:sz,h:Math.round(sz*1.18),x:G.fw*(i%cols+.5)/cols-sz/2+(rnd(11)-5)*G.fw/400,y:(.5-1.35*Math.floor(i/cols)-.2*(i%2))*sz,dead:false};
-  el.style.transform='translate('+o.x+'px,'+o.y+'px)';
-  el.addEventListener('pointerdown',function(e){e.preventDefault();shoot(o)});
-  field.appendChild(el);G.balls.push(o);
- });
- setQ(null,null);msg('떨어지는 풍선 중 두 개를 쏘아서 10을 만들어요!');
+ for(var i=6;i>=1;i--)addBall(G.fh*(i-1)/10);
+ setQ(null,null);msg('풍선을 두 개씩 쏘아서 10을 여러 번 만들어요!');
 }
 function loop(t){
  if(!G.on)return;
  var dt=Math.min(.05,(t-G.last)/1000||0);G.last=t;
- var sp=G.fh/(22-Math.min(6,G.done)),miss=false;
- G.balls.forEach(function(b){if(b.dead)return;b.y+=sp*dt;b.el.style.transform='translate('+b.x+'px,'+b.y+'px)';if(b.y+b.h>=G.fh-4)miss=true});
- if(miss&&!G.lock){G.lock=true;tn('triangle',300,120,.3,.25);msg('풍선이 땅에 닿았어요! 다시 해 봐요');later(function(){spawn();G.lock=false},900)}
+ var sp=G.fh/(18-Math.min(4,G.done*.35));
+ G.balls=G.balls.filter(function(b){
+  if(b.dead)return true;
+  b.y+=sp*dt;b.el.style.transform='translate('+b.x+'px,'+b.y+'px)';
+  if(b.y<G.fh)return true;
+  b.el.remove();return false;
+ });
+ G.wait+=dt;
+ if(G.wait>=1.3){G.wait=0;addBall()}
  G.raf=requestAnimationFrame(loop);
 }
 function shoot(b){
@@ -1782,14 +1795,22 @@ function shoot(b){
  },200);
 }
 function judge(){
- var a=G.pick[0].n,b=G.pick[1].n,s=a+b;G.lock=true;
+ var p=G.pick[0],q=G.pick[1],a=p.n,b=q.n,s=a+b;G.lock=true;
  if(s===10){
   G.done++;stat();setQ(a,b,true);tn('sine',660,0,.15,.3);tn('sine',880,0,.15,.3,.12);tn('sine',1175,0,.3,.3,.24);msg('맞아요! '+a+' + '+b+' = 10');
   later(function(){say(DG[10])},300);
-  later(function(){if(G.done>=G.total)finish(true);else{spawn();G.lock=false}},1700);
+  later(function(){
+   G.balls=G.balls.filter(function(o){return o!==p&&o!==q});G.pick=[];
+   if(G.done>=G.total){finish(true);return}
+   setQ(null,null);G.lock=false;
+  },700);
  }else{
   G.hp--;G.wrong++;hearts();setQ(a,b,false);tn('square',200,90,.3,.2);msg('앗! '+a+' + '+b+' = '+s+' 이에요. 10이 아니에요',true);
-  later(function(){if(G.hp<=0)finish(false);else{spawn();G.lock=false}},1700);
+  later(function(){
+   if(G.hp<=0){finish(false);return}
+   [p,q].forEach(function(o){o.dead=false;o.el.classList.remove('pop');field.appendChild(o.el)});
+   G.pick=[];setQ(null,null);G.lock=false;
+  },900);
  }
 }
 function finish(win){
@@ -1803,7 +1824,7 @@ function start(){
  G.gen++;cancelAnimationFrame(G.raf);
  field.innerHTML='<div class="shcan"><svg viewBox="0 0 32 32"><use href="#i-bow"/></svg></div>';
  G.balls=[];G.pick=[];G.done=0;G.hp=3;G.wrong=0;G.lock=false;G.on=true;
- stat();hearts();spawn();G.last=performance.now();G.raf=requestAnimationFrame(loop);window.scrollTo(0,0);
+ stat();hearts();fill();G.last=performance.now();G.raf=requestAnimationFrame(loop);window.scrollTo(0,0);
 }
 function stop(){G.on=false;G.gen++;cancelAnimationFrame(G.raf);try{speechSynthesis.cancel()}catch(e){}}
 b16.onclick=function(){
