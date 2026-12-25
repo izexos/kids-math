@@ -1344,13 +1344,16 @@ function tap10(n){
  }
 }
 function isM1(){return S.mode===1||S.mode===3}
-// 11단 이상: 칸에 곱셈 결과 9개와 헷갈리는 수를 작은 수부터 채움
-function isBig(){return isM1()&&S.step>10}
+// 13단 이상: 10칸씩 일정한 순서. 가능하면 같은 간격으로 이어 세고, 아니면 줄 끝이 곱셈 결과
+// (11·12단은 9번 뛰어도 110 안이라 1~110 판을 그대로 사용)
+function isBig(){return isM1()&&S.step>12}
+function bigList(st){var d,k,j,l=[];for(d=2;d<=st/5;d++)if(st%d===0&&9*st/d<=100){for(k=d;k<=9*st;k+=d)l.push(k);return l}for(k=1;k<=9;k++)for(j=9;j>=0;j--)l.push(k*st-j);return l}
 function val(i){var c=cells[i];return c&&c.dataset.v?+c.dataset.v:i}
 function idxOf(v){for(var i=1;i<=100;i++)if(val(i)===v)return i;return 0}
 function nextI(){return isBig()?idxOf((S.jumps+1)*S.step):S.pos+S.step}
-function relabel(){var list=null;if(isBig()){var st=S.step,set={},cnt=0,add=function(v){if(v>0&&!set[v]&&cnt<50){set[v]=1;cnt++}};for(var k=1;k<=9;k++)add(k*st);for(k=1;k<=9;k++){add(k*st+(Math.random()<.5?-1:1));add(k*st+(Math.random()<.5?-10:10))}while(cnt<50)add(1+Math.floor(Math.random()*(st*9+10)));list=Object.keys(set).map(Number).sort(function(a,b){return a-b})}
- for(var i=1;i<=100;i++){var c=cells[i],v=list&&i<=50?list[i-1]:0;if(v)c.dataset.v=v;else delete c.dataset.v;c.firstChild.nodeValue=v||i}
+function relabel(){var list=isBig()?bigList(S.step):null;
+ for(var i=1;i<=100;i++){var c=cells[i],v=list&&i<=list.length?list[i-1]:0;if(v)c.dataset.v=v;else delete c.dataset.v;c.firstChild.nodeValue=v||i}
+ for(i=1;i<=110;i++)cells[i].style.display=list&&i>list.length?'none':'';
  $('grid').classList.toggle('big3',!!list)}
 function reset(){clearT();cells.forEach(function(c){if(c){c.className='cell';c.removeAttribute('data-c')}});$('trail').innerHTML=isM1()?'<span class="t0">0</span>':'';S.lock=false;S.ended=false}
 function setPos(p){if(S.pos&&cells[S.pos])cells[S.pos].classList.remove('cur');S.pos=p;$('pad').classList.toggle('cur',p===0);if(p&&cells[p]){cells[p].classList.remove('hint','pulse','count');cells[p].classList.add('cur')}}
@@ -1373,7 +1376,7 @@ function start(){
  $('hd').classList.add('in');$('bow').classList.toggle('hide',S.mode!==3);$('menu').classList.add('hide');$('game').classList.remove('hide');$('ov').classList.add('hide');
  $('q').className='';$('playBtn').classList.toggle('hide',S.mode!==2);$('grid').classList.toggle('to50',S.mode===1||S.mode===2||S.mode===3||S.mode===7);$('grid').classList.toggle('spd',S.mode===7);$('danBar').classList.toggle('hide',S.mode!==7);if(S.mode===7)danBar();$('grid').classList.toggle('g10',(S.mode>=4&&S.mode<=6)||S.mode>=10);$('grid').classList.toggle('g19',S.mode===6||S.mode===10);$('grid').classList.toggle('gem',S.mode>=5&&S.mode<=6);$('grid').classList.toggle('egg',S.mode>=10&&S.mode<=11);$('grid').classList.toggle('flw',S.mode>=10&&S.mode<=11);$('game').classList.toggle('m4',(S.mode>=4&&S.mode<=6)||S.mode>=10);
  S.pos=0;setPos(0);
- if(isM1()&&!isBig()){$('grid').classList.remove('to50');$('grid').classList.add('to110')}
+ if(isM1()){$('grid').classList.remove('to50');$('grid').classList.add('to110')}
  if(isM1()){S.maxJ=isBig()?9:Math.floor(50/S.step);renderM1()}else if(S.mode===8){S.total=8;S.q=0;nextQB()}else if(S.mode===7){S.total=S.mix?8:Math.min(8,Math.floor(50/S.step));S.q=0;S.used={};nextQM()}else if(S.mode>=10){S.total=8;S.probs=genAS(S.mode===10);S.q=0;nextQAS()}else if(S.mode>=5){S.total=8;S.probs=genP(S.mode===5?10:20);S.q=0;nextQ5()}else if(S.mode===4){S.total=9;S.order=[1,2,3,4,5,6,7,8,9].sort(function(){return Math.random()-.5});S.q=0;nextQ10()}else{S.total=8;S.q=0;nextQ()}
  showStars();window.scrollTo(0,0);
 }
@@ -2352,6 +2355,7 @@ html:root,html:root body,html:root body:has(#app){background:#f7efdc!important}
  :root:root #game .grid.to110:not(.g10){width:93%!important;max-width:none!important;justify-self:center!important;align-self:start!important;gap:6px!important}}
 #bigDan{height:42px;min-width:110px;border-radius:12px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;font-size:18px;font-weight:700;font-family:inherit;padding:0 8px}
 #grid.big3 .cell{font-size:calc(var(--cw,60px)*.36)!important}
+:root:root:root #game #grid.big3.to110 .cell[data-n]{font-size:calc(var(--cw,36px)*.4)!important}
 /* 메인 화면만 이전 배경 */
 html:root:has(#home:not(.hide)){background:#e9e48a!important}html:root body:has(#home:not(.hide)){background:transparent!important}html:root:has(#home:not(.hide))::before{display:block!important}
 html:root::before,html:root::after{display:none!important}
