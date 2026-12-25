@@ -2642,5 +2642,13 @@ body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;ma
 :root:root:root body #home .lvgrid .lvc{zoom:.42;width:100%!important;min-width:0!important;margin:0!important}
 }
 </style>
+<style>
+/* 휴대폰 메뉴: 뒤로가기는 로고 왼쪽에 옅게, 아래 내용은 위로 */
+@media (max-width:600px){
+:root:root:root body #menu #toHome#toHome{position:relative;z-index:5;margin:-50px 0 14px!important;padding:5px 10px!important;font-size:13px!important;background:transparent!important;border:1px solid rgba(150,105,55,.35)!important;box-shadow:none!important;color:#8a6f50!important}
+:root:root:root body #menu#menu{padding-top:0!important;margin-top:0!important;gap:8px!important}
+:root:root:root body #menu#menu>h1{margin:0 0 4px!important}
+}
+</style>
 </body>
 </html>
