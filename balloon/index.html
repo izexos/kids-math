@@ -2635,5 +2635,12 @@ body:has(#so:not(.hide)) #hd .logo{width:auto!important;height:34px!important;ma
 /* 뒤로가기 버튼 작게 */
 :root:root:root body #klBack#klBack,:root:root:root #menu #toHome#toHome{font-size:14px!important;padding:5px 12px!important;min-height:0!important;height:auto!important;width:auto!important;margin:0 0 6px!important;align-self:flex-start}
 </style>
+<style>
+/* 휴대폰: 준비 중인 K~S 단계 카드는 한 줄에 작게 */
+@media (max-width:600px){
+:root:root:root body #home .lvgrid{zoom:1!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
+:root:root:root body #home .lvgrid .lvc{zoom:.42;width:100%!important;min-width:0!important;margin:0!important}
+}
+</style>
 </body>
 </html>
