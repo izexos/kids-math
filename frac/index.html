@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>분수·소수 마스터</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:linear-gradient(180deg,#f8eec0,#cfdd82) fixed;color:#4a2f1a;text-align:center;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:14px 16px 40px}
+h1{margin:8px 0 2px;font-size:clamp(28px,8vw,40px);color:#6a35a3}
+.sub{margin:0 0 18px}
+button,a.back{font-family:inherit;cursor:pointer;touch-action:manipulation;color:#4a2f1a}
+.back{display:inline-block;float:left;border:2px solid #b9925a;border-radius:999px;background:#fdf8ea;padding:9px 18px;font-size:17px;font-weight:700;text-decoration:none}
+.count{float:right;padding:10px 4px;font-weight:700;font-size:18px}
+.game{display:block;width:100%;margin:12px 0;padding:22px;border:0;border-bottom:6px solid #5f2a8a;border-radius:20px;background:#9a62c7;color:#fff;font-size:24px;font-weight:800}
+.card{clear:both;background:#fdf9ec;border:2px solid #cfae78;border-radius:22px;padding:22px 10px;margin-top:64px}
+.q{display:flex;justify-content:center;align-items:center;gap:16px;font-size:clamp(40px,12vw,64px);font-weight:900;min-height:150px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:middle}
+.fr b:first-child{border-bottom:.08em solid currentColor;padding:0 .2em}
+.mx{display:inline-flex;align-items:center;gap:.1em}
+.box{min-width:1.3em;border:3px dashed #e3a23a;border-radius:12px}
+.ch{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.ch.three{grid-template-columns:repeat(3,1fr)}
+.ch button{min-height:96px;border:2px solid #b9812f;border-bottom-width:6px;border-radius:18px;background:#fff;font-size:34px;font-weight:900}
+.ch button.no{background:#f7b7ad;opacity:.6}
+.ch button.ok{background:#bfe38a}
+.msg{min-height:28px;margin:14px 0 0;font-size:19px;font-weight:700}
+.bars{margin-top:8px}
+.bar{display:flex;height:26px;margin:8px 0;border:2px solid #6a35a3;border-radius:6px;overflow:hidden;background:#fff}
+.bar i{flex:1;border-right:1px solid #6a35a3}
+.bar i.on{background:#b98be0}
+.hide{display:none}
+.big{margin-top:14px;padding:14px 34px;border:2px solid #b9812f;border-radius:999px;background:#ffd98a;font-size:21px;font-weight:800}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+  <a class="back" href="../balloon/">← 뒤로가기</a>
+  <div style="clear:both"></div>
+  <h1>분수·소수 마스터</h1>
+  <p class="sub">고학년을 위한 도전 과정이에요.</p>
+  <button class="game" data-g="cmp">분수 크기 비교</button>
+  <button class="game" data-g="calc">분수 덧셈·뺄셈</button>
+  <button class="game" data-g="dec">소수 크기 비교</button>
+</section>
+<section id="play" class="hide">
+  <button class="back" id="toMenu">← 뒤로가기</button>
+  <span class="count" id="count"></span>
+  <div class="card"><div class="q" id="q"></div><div class="bars" id="bars"></div></div>
+  <div class="ch" id="ch"></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <button class="big hide" id="again">한 번 더</button>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var TOTAL=10,game,no,wrong,missed,timer,cur;
+function $(id){return document.getElementById(id)}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(l){for(var i=l.length-1;i>0;i--){var j=rnd(0,i),t=l[i];l[i]=l[j];l[j]=t}return l}
+function fr(n,d){return '<span class="fr"><b>'+n+'</b><b>'+d+'</b></span>'}
+function mixed(n,d){var w=Math.floor(n/d),r=n%d;if(!w)return fr(n,d);if(!r)return String(w);return '<span class="mx">'+w+fr(r,d)+'</span>'}
+function sign(a,b){return a>b?'>':a<b?'<':'='}
+function bar(n,d){var s='<div class="bar">';for(var i=0;i<d;i++)s+='<i'+(i<n?' class="on"':'')+'></i>';return s+'</div>'}
+var make={
+  cmp:function(){
+    var a,b,c,d,k=rnd(1,4);
+    if(k===1){b=d=rnd(4,12);a=rnd(1,b-1);do{c=rnd(1,b-1)}while(c===a)}
+    else if(k===2){b=rnd(3,12);do{d=rnd(3,12)}while(d===b);a=c=rnd(1,2)}
+    else if(k===3){b=rnd(2,6);a=rnd(1,b-1);var m=rnd(2,3);c=a*m;d=b*m}
+    else{b=rnd(2,6);d=b*rnd(2,3);a=rnd(1,b-1);c=rnd(1,d-1)}
+    return {q:fr(a,b)+'<span class="box">?</span>'+fr(c,d),ans:sign(a*d,c*b),opts:['>','=','<'],hint:bar(a,b)+bar(c,d),tip:'색칠한 길이를 비교해 봐요'};
+  },
+  calc:function(){
+    var d=rnd(4,12),plus=Math.random()<.5,a=rnd(1,d-1),b=rnd(1,d-1),t;
+    if(!plus){if(a===b)a=a<d-1?a+1:a-1;if(a<b){t=a;a=b;b=t}}
+    var r=plus?a+b:a-b,ans=mixed(r,d),opts=[ans];
+    var cand=[mixed(r+1,d),r>1?mixed(r-1,d):mixed(r+2,d),plus?fr(r,d*2):fr(r,d-1),mixed(plus?r+2:r+d,d),mixed(r+3,d)];
+    for(var i=0;i<cand.length&&opts.length<4;i++)if(opts.indexOf(cand[i])<0)opts.push(cand[i]);
+    return {q:fr(a,d)+'<span>'+(plus?'+':'−')+'</span>'+fr(b,d),ans:ans,opts:shuffle(opts),hint:bar(a,d)+bar(b,d),tip:'분모는 그대로 두고 분자끼리 '+(plus?'더해요':'빼요')};
+  },
+  dec:function(){
+    /* 백분의 일 단위 정수로 비교해 소수 오차를 없앰 */
+    var k=rnd(1,4),x,y,sx,sy,w=rnd(0,3)*100,t=rnd(1,9);
+    if(k===1){x=w+t*10;do{y=w+rnd(1,9)*10}while(y===x);sx=(x/100).toFixed(1);sy=(y/100).toFixed(1)}
+    else if(k===2){x=w+t*10;y=w+t*10+rnd(-5,5);if(y===x)y=x-5;sx=(x/100).toFixed(1);sy=(y/100).toFixed(2)}
+    else if(k===3){x=y=w+t*10;sx=(x/100).toFixed(1);sy=(y/100).toFixed(2)}
+    else{x=w+rnd(11,99);do{y=w+rnd(11,99)}while(y===x);sx=(x/100).toFixed(2);sy=(y/100).toFixed(2)}
+    if(Math.random()<.5){var p=x;x=y;y=p;p=sx;sx=sy;sy=p}
+    return {q:'<span>'+sx+'</span><span class="box">?</span><span>'+sy+'</span>',ans:sign(x,y),opts:['>','=','<'],hint:'',tip:'소수점을 맞추고 높은 자리부터 비교해요'};
+  }
+};
+function next(){
+  if(no>=TOTAL)return end();
+  no++;missed=false;var prev=cur&&cur.q;do{cur=make[game]()}while(cur.q===prev);
+  $('count').textContent=no+' / '+TOTAL;$('q').innerHTML=cur.q;$('bars').innerHTML='';$('msg').textContent='';
+  var ch=$('ch');ch.innerHTML='';ch.className='ch'+(cur.opts.length===3?' three':'');
+  cur.opts.forEach(function(o){
+    var b=document.createElement('button');
+    if(game==='calc')b.innerHTML=o;else b.textContent=o;
+    b.onclick=function(){pick(b,o)};ch.appendChild(b);
+  });
+}
+function pick(b,o){
+  if(o===cur.ans){
+    [].forEach.call($('ch').children,function(x){x.disabled=true});
+    b.className='ok';$('msg').textContent='맞아요!';timer=setTimeout(next,900);
+  }else{
+    if(!missed){missed=true;wrong++}
+    b.className='no';b.disabled=true;$('msg').textContent=cur.tip;$('bars').innerHTML=cur.hint;
+  }
+}
+function end(){
+  $('q').innerHTML='<span>'+(TOTAL-wrong)+' / '+TOTAL+'</span>';$('bars').innerHTML='';$('ch').innerHTML='';
+  $('msg').textContent='한 번에 맞힌 문제예요. 잘했어요!';$('again').classList.remove('hide');
+}
+function start(g){clearTimeout(timer);game=g;no=0;wrong=0;cur=null;$('menu').classList.add('hide');$('play').classList.remove('hide');$('again').classList.add('hide');next()}
+[].forEach.call(document.querySelectorAll('.game'),function(b){b.onclick=function(){start(b.getAttribute('data-g'))}});
+$('again').onclick=function(){start(game)};
+$('toMenu').onclick=function(){clearTimeout(timer);$('play').classList.add('hide');$('menu').classList.remove('hide')};
+})();
+</script>
+</body>
+</html>
