@@ -4,7 +4,7 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `index.html` | 게임 고르는 첫 화면 |
+| `_redirects` | `/` 접속 시 `/balloon/` 으로 이동 |
 | `balloon/` | 뛰어세기 풍선 터트리기 (10 만들기, 곱셈구구, 두더지 포함) |
 | `mole/` | 두더지 곱셈 (2학년 곱셈) |
 | `_headers` | 보안 헤더 (Cloudflare Pages / Netlify 에서 적용) |
