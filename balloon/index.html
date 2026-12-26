@@ -2735,7 +2735,7 @@ document.body.appendChild(b);
 })();
 </script>
 <style>
-/* 태블릿·PC: 작은 로고 + 학원 이름을 왼쪽 끝에, 홈 화면 설치 버튼은 오른쪽 위. 휴대폰(600px 이하)은 그대로 */
+/* 태블릿·PC: 작은 로고 + 학원 이름을 왼쪽 끝에, 홈 화면 설치 버튼은 오른쪽 위. 휴대폰(600px 이하)은 아래 별도 규칙 */
 #brand,#inst,#instTip{display:none}
 @media (min-width:601px){
 :root:root:root body #hd#hd{display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 190px);margin:0 0 8px calc(50% - 50vw + 12px)!important;padding:0!important;text-align:left}
@@ -2746,6 +2746,19 @@ body:has(#home:not(.hide),#menu:not(.hide)) #inst{display:block}
 #inst{position:absolute;top:14px;right:12px;z-index:30;font:800 15px system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;box-shadow:0 3px 0 rgba(150,105,55,.28);cursor:pointer}
 #instTip.on{display:block;position:absolute;top:60px;right:12px;z-index:31;max-width:300px;padding:12px 14px;border-radius:14px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;font:700 14px/1.6 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 }
+/* 휴대폰: 설치 버튼은 로고 왼쪽 */
+@media (max-width:600px){
+body:has(#home:not(.hide),#menu:not(.hide)) #inst{display:block}
+#inst{position:absolute;top:18px;left:8px;z-index:30;width:92px;font:800 13px/1.35 system-ui,sans-serif;word-break:keep-all;padding:7px 8px;border-radius:14px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;box-shadow:0 3px 0 rgba(150,105,55,.28);cursor:pointer}
+#instTip.on{display:block;position:absolute;top:84px;left:8px;right:8px;z-index:31;padding:12px 14px;border-radius:14px;border:2px solid #b78a56;background:#fffaf0;color:#4e3420;font:700 15px/1.6 system-ui,sans-serif;word-break:keep-all;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+}
+#instTip{white-space:pre-line}
+.instRow{display:flex;gap:10px;margin-top:10px}
+.instRow button{flex:1;min-width:90px;padding:10px;border-radius:999px;border:2px solid #b78a56;background:#fff;color:#4e3420;font:800 15px system-ui,sans-serif;cursor:pointer}
+.instRow button:first-child{background:#f2805c;border-color:#cf5f3d;color:#fff}
+/* 설치 버튼: 아이콘 위, 작은 글자 */
+body:has(#home:not(.hide),#menu:not(.hide)) #inst#inst{display:flex;flex-direction:column;align-items:center;gap:3px;top:10px;width:auto;padding:0;border:0;background:none;box-shadow:none;font:700 11px/1.3 system-ui,sans-serif;color:#4e3420}
+#inst img{width:44px;height:44px;border-radius:12px;border:2px solid #b78a56;box-shadow:0 3px 0 rgba(150,105,55,.28)}
 </style>
 <script>
 /* 학원 이름 + 홈 화면 설치 */
@@ -2754,22 +2767,28 @@ var hd=document.getElementById('hd');if(!hd)return;
 var br=document.createElement('div');br.id='brand';br.textContent='계림 플레이팩토';
 var sm=document.createElement('small');sm.textContent='브레인 그리는 수학';br.appendChild(sm);hd.appendChild(br);
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
-var b=document.createElement('button');b.type='button';b.id='inst';b.textContent='📲 홈 화면에 설치';
+var b=document.createElement('button');b.type='button';b.id='inst';var ic=document.createElement('img');ic.src='icon-192.png';ic.alt='';b.appendChild(ic);b.appendChild(document.createTextNode('홈화면설치'));
 var tip=document.createElement('div');tip.id='instTip';tip.setAttribute('role','status');
 document.body.appendChild(b);document.body.appendChild(tip);
 var ev=null;
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e});
 addEventListener('appinstalled',function(){b.remove();tip.remove()});
 function say(t){tip.textContent=t;tip.classList.add('on')}
-b.onclick=function(){
- if(tip.classList.contains('on')){tip.classList.remove('on');return}
+function mk(t,fn){var x=document.createElement('button');x.type='button';x.textContent=t;x.onclick=fn;return x}
+function close(){tip.classList.remove('on')}
+function install(){
  var ua=navigator.userAgent;
- if(ev){ev.prompt();ev=null;return}
- if(/KAKAOTALK/i.test(ua)){say('크롬에서 연 다음 이 버튼을 다시 눌러 주세요.');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
- if(/iPad|iPhone|Macintosh/.test(ua))say('Safari의 공유 버튼 → "홈 화면에 추가"를 눌러 주세요.');
- else say('브라우저 메뉴(⋮) → "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요.');
+ if(ev){close();ev.prompt();ev=null;return}
+ if(/KAKAOTALK/i.test(ua)){say('크롬에서 연 다음 홈화면설치를 다시 눌러 주세요.');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);return}
+ if(/iPad|iPhone|Macintosh/.test(ua))say('이 기기는 자동 설치가 안 돼요.\nSafari의 공유 버튼 → "홈 화면에 추가"를 눌러 주세요.');
+ else say('지금은 설치 창을 열 수 없어요.\n브라우저 메뉴(⋮) → "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요.');
+}
+b.onclick=function(){
+ if(tip.classList.contains('on')){close();return}
+ say('홈 화면에 설치할까요?');
+ var row=document.createElement('div');row.className='instRow';row.appendChild(mk('설치',install));row.appendChild(mk('취소',close));tip.appendChild(row);
 };
-document.addEventListener('click',function(e){if(e.target!==b)tip.classList.remove('on')});
+document.addEventListener('click',function(e){if(!b.contains(e.target)&&!tip.contains(e.target)&&e.target.isConnected)close()});
 })();
 </script>
 <style>
