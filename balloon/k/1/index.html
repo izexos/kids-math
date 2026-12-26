@@ -28,6 +28,14 @@ h1{font-size:clamp(22px,6.5vw,30px);margin:18px 0 10px}
 #ch button .ten{gap:3px}
 #ch button .ten .dot{width:14px}
 #again{padding:14px 28px;border:0;border-radius:999px;background:#d9588f;color:#fff;font:700 22px system-ui,sans-serif}
+#menu button+button+button{background:#4aa33c;box-shadow:0 6px 0 #2f6e26}
+#board{position:relative;display:grid;grid-template-columns:1.25fr .7fr 1.25fr;column-gap:clamp(18px,6vw,46px);row-gap:18px;margin-top:12px}
+#board button{position:relative;min-height:104px;padding:4px;border:3px solid #d8c29a;border-radius:16px;background:#fff;color:#222;font:800 clamp(36px,11vw,54px)/1 system-ui,sans-serif}
+#board button svg{display:block;width:100%;height:auto}
+#board button.sel{border-color:#f0a010;background:#fff3c4;transform:scale(1.05)}
+#board button.ok{border-color:#4aa33c}
+#board button.no{border-color:#e8505b;background:#fde4e4}
+#lines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 </style>
 </head>
 <body>
@@ -37,12 +45,14 @@ h1{font-size:clamp(22px,6.5vw,30px);margin:18px 0 10px}
 <h1>1단계 · 게임 고르기</h1>
 <button type="button" data-m="0">1~5 수와 수량 대응</button>
 <button type="button" data-m="1">6~10 수와 수량 대응</button>
+<button type="button" data-m="2">같은 수 찾기 (선 잇기)</button>
 </section>
 <section id="play" hidden>
 <h1 id="q"></h1>
 <button type="button" id="say">🔊 다시 듣기</button>
 <div id="view"></div>
 <div id="ch"></div>
+<div id="board" hidden></div>
 <div id="msg" aria-live="polite"></div>
 <button type="button" id="again" hidden>다시 하기</button>
 </section>
@@ -65,7 +75,58 @@ function chomp(){[0,.4,.8].forEach(function(t){sl(520,110,'sawtooth',.5+t,.11,.2
 function party(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){sl(f*.94,f,'triangle',i*.13,i===6?.6:.14,.28)});[0,1,2,3,4].forEach(function(i){sl(1500+i*300,3000+i*300,'sine',1.1+i*.09,.14,.1)})}
 function dots(k){var f=document.createElement('div');f.className=mode?'ten':'';if(!mode)f=document.createDocumentFragment();for(var i=0;i<k;i++){var d=document.createElement('span');d.className='dot';f.appendChild(d)}return f}
 function num(){return (mode?6:1)+rand(5)}
+/* 같은 수 찾기: 손가락 - 숫자 - 점 수판 잇기 */
+var ROUNDS=5,COL=['#e8505b','#f59a2b','#4aa33c'],links=[];
+function seg(d,w){return '<path d="'+d+'" fill="none" stroke="#a8663c" stroke-width="'+w+'" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="#f7c59b" stroke-width="'+(w-3)+'" stroke-linecap="round"/>'}
+function hand(k,flip){
+  /* 편 손가락은 길게, 접은 손가락은 그리지 않아 수가 또렷하게 보이게 */
+  var x=[29,44,59,74],h=[30,40,42,32],s='';
+  for(var i=0;i<4;i++)if(i<(flip?k:k-1))s+=seg('M'+x[i]+' 62V'+(62-h[i]),13);
+  if(flip?k===5:k>0)s+=seg('M30 80L7 56',14);
+  s+='<rect x="22" y="56" width="60" height="40" rx="18" fill="#f7c59b" stroke="#a8663c" stroke-width="1.5"/>';
+  return '<g'+(flip?' transform="translate(86 0)"':'')+'>'+s+'</g>';
+}
+function hands(v){return '<svg viewBox="0 0 172 100" aria-hidden="true">'+hand(5,false)+hand(v-5,true)+'</svg>'}
+function frame(v){
+  var s='';
+  for(var i=0;i<10;i++){var x=2+(i%5)*24,y=2+Math.floor(i/5)*24;s+='<rect x="'+x+'" y="'+y+'" width="24" height="24" fill="#fff" stroke="#888" stroke-width="1.5"/>';if(i<v)s+='<circle cx="'+(x+12)+'" cy="'+(y+12)+'" r="8" fill="#e8505b"/>'}
+  return '<svg viewBox="0 0 124 52" aria-hidden="true">'+s+'</svg>';
+}
+function mix(a){for(var i=a.length-1;i>0;i--){var j=rand(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function drawLines(){
+  var bd=$('board'),o=bd.querySelector('#lines'),base=bd.getBoundingClientRect(),s='';
+  links.forEach(function(l){var a=l[0].getBoundingClientRect(),b=l[1].getBoundingClientRect();
+    s+='<line x1="'+(a.right-base.left)+'" y1="'+(a.top+a.height/2-base.top)+'" x2="'+(b.left-base.left)+'" y2="'+(b.top+b.height/2-base.top)+'" stroke="'+l[2]+'" stroke-width="6" stroke-linecap="round"/>'});
+  o.innerHTML=s;
+}
+addEventListener('resize',function(){if(mode===2&&!$('play').hidden&&!$('board').hidden)drawLines()});
+function match(){
+  var nums=mix([6,7,8,9,10]).slice(0,3),bd=$('board'),sel=null,made={},count=0,miss=false;
+  var cols=[mix(nums.slice()),mix(nums.slice()),mix(nums.slice())];
+  links=[];text='같은 수를 찾아 선으로 이어요';$('q').textContent=text;$('stat').textContent=(n+1)+' / '+ROUNDS;
+  $('view').hidden=true;$('ch').textContent='';$('msg').textContent='';bd.hidden=false;
+  bd.innerHTML='<svg id="lines" aria-hidden="true"></svg>';
+  for(var row=0;row<3;row++)for(var c=0;c<3;c++)(function(c,v){
+    var btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',['손가락 ','숫자 ','점 '][c]+v);btn.setAttribute('data-c',c);btn.setAttribute('data-v',v);
+    if(c===1)btn.textContent=v;else btn.innerHTML=c?frame(v):hands(v);
+    btn.onclick=function(){
+      if(lock)return;
+      var k=sel?Math.min(sel.c,c)+'-'+(sel.c===1?sel.v:v):'';
+      /* 숫자와 양옆 그림끼리만 잇기 */
+      if(!sel||Math.abs(sel.c-c)!==1){if(sel)sel.el.classList.remove('sel');sel={el:btn,c:c,v:v};btn.classList.add('sel');sl(600,900,'sine',0,.08,.15);return}
+      var a=sel.el;a.classList.remove('sel');
+      if(sel.v!==v){miss=true;sel=null;btn.classList.add('no');boing();$('msg').textContent='다시 세어 볼까요?';setTimeout(function(){btn.classList.remove('no')},600);return}
+      k=Math.min(sel.c,c)+'-'+v;sel=null;if(made[k])return;made[k]=1;count++;
+      links.push(a.getAttribute('data-c')<c?[a,btn,COL[nums.indexOf(v)]]:[btn,a,COL[nums.indexOf(v)]]);drawLines();
+      a.classList.add('ok');btn.classList.add('ok');sl(500,1400,'triangle',0,.2);$('msg').textContent=WORD[v]+'!';speak(WORD[v]);
+      if(count===6){lock=true;yay();if(!miss)score++;$('msg').textContent='모두 찾았어요!';timer=setTimeout(function(){n++;if(n<ROUNDS)ask();else end()},1800)}
+    };
+    bd.appendChild(btn);
+  })(c,cols[c][row]);
+  lock=false;speak(text);
+}
 function ask(){
+  if(mode===2){match();return}
   var type=n%(mode?2:3),a,set;
   do{a=num()}while(a===last);
   last=a;first=true;lock=false;
@@ -89,9 +150,9 @@ function ask(){
   });
   speak(text);
 }
-function end(){text=TOTAL+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;party();speak('참 잘했어요')}
+function end(){var t=mode===2?ROUNDS:TOTAL;text=t+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('board').hidden=true;$('view').hidden=false;$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;party();speak('참 잘했어요')}
 $('say').onclick=function(){speak(text)};
-function start(){n=0;score=0;last=0;$('again').hidden=true;$('menu').hidden=true;$('play').hidden=false;ask()}
+function start(){n=0;score=0;last=0;$('again').hidden=true;$('board').hidden=true;$('view').hidden=false;$('menu').hidden=true;$('play').hidden=false;ask()}
 $('again').onclick=start;
 Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.onclick=function(){mode=+b.getAttribute('data-m');start()}});
 document.querySelector('.top a').onclick=function(e){
