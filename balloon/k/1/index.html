@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1단계 · 1~5 수 개념</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#fdf6e3;color:#222;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;text-align:center;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.top a,#say{padding:8px 16px;border:2px solid #b78a56;border-radius:999px;background:#fffaf0;color:#4e3420;font:inherit;font-weight:700;text-decoration:none}
+h1{font-size:clamp(22px,6.5vw,30px);margin:18px 0 10px}
+#view{min-height:200px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.dot{width:clamp(48px,14vw,68px);aspect-ratio:1;border-radius:50%;background:#e8505b;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.big{font-size:110px;font-weight:800;color:#e50000;line-height:1}
+#ch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#ch button{min-height:110px;border:0;border-radius:20px;background:#2f8ed6;color:#fff;font:800 56px/1 system-ui,sans-serif;box-shadow:0 6px 0 #1d5f94;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;padding:8px}
+#ch button .dot{width:24px;background:#fff}
+#ch button.no{opacity:.35}
+#ch button.ok{background:#4aa33c;box-shadow:0 6px 0 #2f6e26}
+#msg{min-height:32px;font-size:22px;font-weight:700;margin:14px 0}
+[hidden]{display:none!important}
+#again{padding:14px 28px;border:0;border-radius:999px;background:#d9588f;color:#fff;font:700 22px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../">← 단계 목록</a><span id="stat"></span></div>
+<h1 id="q"></h1>
+<button type="button" id="say">🔊 다시 듣기</button>
+<div id="view"></div>
+<div id="ch"></div>
+<div id="msg" aria-live="polite"></div>
+<button type="button" id="again" hidden>다시 하기</button>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var TOTAL=10,WORD=['','하나','둘','셋','넷','다섯'],n=0,score=0,last=0,text='',lock=false,first=true;
+function rand(k){return Math.floor(Math.random()*k)}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function dots(k){var f=document.createDocumentFragment();for(var i=0;i<k;i++){var d=document.createElement('span');d.className='dot';f.appendChild(d)}return f}
+function ask(){
+  var type=n%3,a,set;
+  do{a=1+rand(5)}while(a===last);
+  last=a;first=true;lock=false;
+  set=[a];while(set.length<3){var x=1+rand(5);if(set.indexOf(x)<0)set.push(x)}
+  set.sort(function(p,q){return p-q});
+  $('view').textContent='';$('ch').textContent='';$('msg').textContent='';
+  if(type===0){text='모두 몇 개일까요?';$('view').appendChild(dots(a))}
+  else if(type===1){text=a+'만큼 있는 것을 눌러요';var b=document.createElement('div');b.className='big';b.textContent=a;$('view').appendChild(b)}
+  else{text='"'+WORD[a]+'"은 어느 숫자일까요?';var w=document.createElement('div');w.className='big';w.textContent=WORD[a];$('view').appendChild(w)}
+  $('q').textContent=text;$('stat').textContent=(n+1)+' / '+TOTAL;
+  set.forEach(function(v){
+    var btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',v+'');
+    if(type===1)btn.appendChild(dots(v));else btn.textContent=v;
+    btn.onclick=function(){
+      if(lock)return;
+      if(v!==a){first=false;btn.classList.add('no');$('msg').textContent='다시 세어 볼까요?';speak('다시 세어 볼까요');return}
+      lock=true;btn.classList.add('ok');if(first)score++;$('msg').textContent='맞았어요! '+WORD[a];speak(WORD[a]+', 맞았어요');
+      setTimeout(function(){n++;if(n<TOTAL)ask();else end()},1200);
+    };
+    $('ch').appendChild(btn);
+  });
+  speak(text);
+}
+function end(){text=TOTAL+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;speak('참 잘했어요')}
+$('say').onclick=function(){speak(text)};
+$('again').onclick=function(){n=0;score=0;this.hidden=true;ask()};
+ask();
+})();
+</script>
+</body>
+</html>
