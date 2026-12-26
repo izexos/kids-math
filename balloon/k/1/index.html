@@ -55,8 +55,14 @@ var TOTAL=10,WORD=['','하나','둘','셋','넷','다섯','여섯','일곱','여
 function rand(k){return Math.floor(Math.random()*k)}
 function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 var ac=null;
-function tone(freqs,type,gap){try{var C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();if(ac.state==='suspended')ac.resume();
-  freqs.forEach(function(f,i){var t=ac.currentTime+i*gap,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+gap*1.8);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+gap*2)})}catch(e){}}
+/* 효과음: 음 높이가 미끄러지는 합성음 (외부 파일 없음) */
+function sl(a,b,type,at,dur,vol){try{var C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();if(ac.state==='suspended')ac.resume();
+  var t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+dur);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function yay(){sl(200,900,'sine',0,.18);[784,988,1175,1568].forEach(function(f,i){sl(f,f*1.06,'triangle',.16+i*.07,.12)});sl(1800,3200,'sine',.46,.22,.15)}
+function boing(){sl(380,130,'square',0,.16,.12);sl(130,320,'square',.16,.12,.12);sl(320,90,'square',.28,.3,.12)}
+function chomp(){[0,.4,.8].forEach(function(t){sl(520,110,'sawtooth',.5+t,.11,.2);sl(180,420,'square',.62+t,.08,.12)})}
+function party(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){sl(f*.94,f,'triangle',i*.13,i===6?.6:.14,.28)});[0,1,2,3,4].forEach(function(i){sl(1500+i*300,3000+i*300,'sine',1.1+i*.09,.14,.1)})}
 function dots(k){var f=document.createElement('div');f.className=mode?'ten':'';if(!mode)f=document.createDocumentFragment();for(var i=0;i<k;i++){var d=document.createElement('span');d.className='dot';f.appendChild(d)}return f}
 function num(){return (mode?6:1)+rand(5)}
 function ask(){
@@ -75,15 +81,15 @@ function ask(){
     if(type===1)btn.appendChild(dots(v));else btn.textContent=v;
     btn.onclick=function(){
       if(lock)return;
-      if(v!==a){first=false;btn.classList.add('no');tone([220,165],'square',.13);$('msg').textContent='다시 세어 볼까요?';speak('다시 세어 볼까요');return}
-      lock=true;btn.classList.add('ok');tone([659,880,1319],'sine',.1);if(first)score++;$('msg').textContent='맞았어요! '+WORD[a];speak(WORD[a]+', 맞았어요');
+      if(v!==a){first=false;btn.classList.add('no');boing();$('msg').textContent='다시 세어 볼까요?';speak('다시 세어 볼까요');return}
+      lock=true;btn.classList.add('ok');yay();if(first)score++;$('msg').textContent='맞았어요! '+WORD[a];speak(WORD[a]+', 맞았어요');
       timer=setTimeout(function(){n++;if(n<TOTAL)ask();else end()},1200);
     };
     $('ch').appendChild(btn);
   });
   speak(text);
 }
-function end(){text=TOTAL+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;tone([523,659,784,1047,784,1047],'triangle',.14);speak('참 잘했어요')}
+function end(){text=TOTAL+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;party();speak('참 잘했어요')}
 $('say').onclick=function(){speak(text)};
 function start(){n=0;score=0;last=0;$('again').hidden=true;$('menu').hidden=true;$('play').hidden=false;ask()}
 $('again').onclick=start;
