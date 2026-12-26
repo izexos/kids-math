@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2단계 · 1~10 수 개념</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#fdf6e3;color:#222;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;text-align:center;word-break:keep-all}
+main{max-width:640px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.top a,#say{padding:8px 16px;border:2px solid #b78a56;border-radius:999px;background:#fffaf0;color:#4e3420;font:inherit;font-weight:700;text-decoration:none}
+h1{font-size:clamp(22px,6.5vw,30px);margin:18px 0 10px}
+#view{min-height:200px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:#fff;border-radius:20px;padding:16px;margin:12px 0}
+.dot{width:clamp(48px,14vw,68px);aspect-ratio:1;border-radius:50%;background:#e8505b;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.big{font-size:110px;font-weight:800;color:#e50000;line-height:1}
+#ch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#ch button{min-height:110px;border:0;border-radius:20px;background:#2f8ed6;color:#fff;font:800 56px/1 system-ui,sans-serif;box-shadow:0 6px 0 #1d5f94;display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;align-content:center;padding:8px}
+#ch button .dot{width:24px;background:#fff}
+#ch button.no{opacity:.35}
+#ch button.ok{background:#4aa33c;box-shadow:0 6px 0 #2f6e26}
+#msg{min-height:32px;font-size:22px;font-weight:700;margin:14px 0}
+[hidden]{display:none!important}
+#menu button{display:block;width:100%;min-height:96px;margin:0 0 14px;border:0;border-radius:20px;background:#e8505b;color:#fff;font:800 26px/1.3 system-ui,sans-serif;box-shadow:0 6px 0 #a8333c}
+#menu button+button{background:#2f8ed6;box-shadow:0 6px 0 #1d5f94}
+.ten{display:grid;grid-template-columns:repeat(5,auto);gap:8px;justify-content:center}
+.ten .dot{width:clamp(40px,11vw,60px)}
+#ch button .ten{gap:3px}
+#ch button .ten .dot{width:14px}
+#again{padding:14px 28px;border:0;border-radius:999px;background:#d9588f;color:#fff;font:700 22px system-ui,sans-serif}
+.row{display:flex;align-items:center;justify-content:center;gap:12px;font-size:64px;font-weight:800;color:#e50000}
+.row span+span{color:#b8ab97}
+#ch.two{grid-template-columns:repeat(2,1fr)}
+#ch.two button{min-height:150px;font-size:76px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="../">← 뒤로</a><span id="stat"></span></div>
+<section id="menu">
+<h1>2단계 · 게임 고르기</h1>
+<button type="button" data-m="0">1 큰 수 · 1 작은 수</button>
+<button type="button" data-m="1">수의 크기 비교</button>
+</section>
+<section id="play" hidden>
+<h1 id="q"></h1>
+<button type="button" id="say">🔊 다시 듣기</button>
+<div id="view"></div>
+<div id="ch"></div>
+<div id="msg" aria-live="polite"></div>
+<button type="button" id="again" hidden>다시 하기</button>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var TOTAL=10,WORD=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'],mode=0,timer=0,n=0,score=0,last=0,text='',lock=false,first=true;
+function rand(k){return Math.floor(Math.random()*k)}
+function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+var ac=null;
+function tone(freqs,type,gap){try{var C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();if(ac.state==='suspended')ac.resume();
+  freqs.forEach(function(f,i){var t=ac.currentTime+i*gap,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+gap*1.8);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+gap*2)})}catch(e){}}
+function big(t){var d=document.createElement('div');d.className='big';d.textContent=t;return d}
+function row(list){var d=document.createElement('div');d.className='row';list.forEach(function(t){var x=document.createElement('span');x.textContent=t;d.appendChild(x)});return d}
+function pick(min,max){return min+rand(max-min+1)}
+function make(){
+  var a,x,set,up,i;
+  if(mode===0){
+    up=n%2===0;
+    do{x=up?pick(1,9):pick(2,10)}while(x===last);
+    last=x;a=up?x+1:x-1;
+    set=[a,x];while(set.length<3){i=pick(Math.max(1,a-2),Math.min(10,a+2));if(set.indexOf(i)<0)set.push(i)}
+    return {a:a,set:set,text:x+'보다 1 '+(up?'큰':'작은')+' 수는 무엇일까요?',show:row(up?[x,'→','?']:['?','←',x])};
+  }
+  up=n%2===0;
+  do{set=[pick(1,10),pick(1,10)]}while(set[0]===set[1]||set[0]+set[1]*11===last);
+  last=set[0]+set[1]*11;a=up?Math.max(set[0],set[1]):Math.min(set[0],set[1]);
+  return {a:a,set:set,keep:true,text:'더 '+(up?'큰':'작은')+' 수를 눌러요',show:big(up?'⬆️':'⬇️')};
+}
+function ask(){
+  var q=make();first=true;lock=false;text=q.text;
+  if(!q.keep)q.set.sort(function(p,r){return p-r});
+  $('view').textContent='';$('ch').textContent='';$('msg').textContent='';
+  $('ch').className=mode?'two':'';
+  $('view').appendChild(q.show);$('q').textContent=text;$('stat').textContent=(n+1)+' / '+TOTAL;
+  q.set.forEach(function(v){
+    var btn=document.createElement('button');btn.type='button';btn.textContent=v;
+    btn.onclick=function(){
+      if(lock)return;
+      if(v!==q.a){first=false;btn.classList.add('no');tone([220,165],'square',.13);$('msg').textContent='다시 생각해 볼까요?';speak('다시 생각해 볼까요');return}
+      lock=true;btn.classList.add('ok');tone([659,880,1319],'sine',.1);if(first)score++;$('msg').textContent='맞았어요!';speak('맞았어요');
+      timer=setTimeout(function(){n++;if(n<TOTAL)ask();else end()},1200);
+    };
+    $('ch').appendChild(btn);
+  });
+  speak(text);
+}
+function end(){text=TOTAL+'문제 중 '+score+'문제를 한 번에 맞혔어요';$('q').textContent='참 잘했어요!';$('view').textContent=text;$('ch').textContent='';$('msg').textContent='';$('stat').textContent='';$('again').hidden=false;tone([523,659,784,1047,784,1047],'triangle',.14);speak('참 잘했어요')}
+$('say').onclick=function(){speak(text)};
+function start(){n=0;score=0;last=0;$('again').hidden=true;$('menu').hidden=true;$('play').hidden=false;ask()}
+$('again').onclick=start;
+Array.prototype.forEach.call(document.querySelectorAll('#menu button'),function(b){b.onclick=function(){mode=+b.getAttribute('data-m');start()}});
+document.querySelector('.top a').onclick=function(e){
+  if($('play').hidden)return;
+  e.preventDefault();clearTimeout(timer);try{speechSynthesis.cancel()}catch(x){}
+  $('play').hidden=true;$('menu').hidden=false;$('stat').textContent='';
+};
+})();
+</script>
+</body>
+</html>
