@@ -46,7 +46,7 @@ h1{font-size:clamp(22px,6.5vw,30px);margin:18px 0 10px}
 <section id="menu">
 <h1>2단계 · 게임 고르기</h1>
 <button type="button" data-m="0">1 큰 수 · 1 작은 수</button>
-<button type="button" data-m="1">수의 크기 비교</button>
+<button type="button" data-m="1">악어 입은 큰 수만 좋아해</button>
 </section>
 <section id="play" hidden>
 <h1 id="q"></h1>
@@ -90,10 +90,9 @@ function make(){
     set=[a,x];while(set.length<3){i=pick(Math.max(1,a-2),Math.min(10,a+2));if(set.indexOf(i)<0)set.push(i)}
     return {a:a,set:set,text:x+'보다 1 '+(up?'큰':'작은')+' 수는 무엇일까요?',show:row(up?[x,'→','?']:['?','←',x])};
   }
-  up=n%2===0;
   do{set=[pick(1,10),pick(1,10)]}while(set[0]===set[1]||set[0]+set[1]*11===last);
-  last=set[0]+set[1]*11;a=up?Math.max(set[0],set[1]):Math.min(set[0],set[1]);
-  return {a:a,set:set,keep:true,text:'더 '+(up?'큰':'작은')+' 수를 눌러요',show:cmp(set)};
+  last=set[0]+set[1]*11;a=Math.max(set[0],set[1]);
+  return {a:a,set:set,keep:true,text:'악어 입은 큰 수만 좋아해!',show:cmp(set)};
 }
 function ask(){
   var q=make();first=true;lock=false;text=q.text;

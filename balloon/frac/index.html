@@ -30,6 +30,14 @@ button,a.back{font-family:inherit;cursor:pointer;touch-action:manipulation;color
 .bar{display:flex;height:26px;margin:8px 0;border:2px solid #6a35a3;border-radius:6px;overflow:hidden;background:#fff}
 .bar i{flex:1;border-right:1px solid #6a35a3}
 .bar i.on{background:#b98be0}
+.q.col{flex-direction:column;gap:12px;font-size:clamp(22px,6.5vw,32px)}
+.q.col svg{width:min(70vw,260px);height:auto}
+.q.col .fr{font-size:clamp(40px,12vw,64px)}
+.sh{fill:#fff;stroke:#6a35a3;stroke-width:2;stroke-linejoin:round}
+.sh.on{fill:#7fb6ee}
+.paint .sh{cursor:pointer}
+.ch button svg{width:100%;max-width:130px;height:auto;vertical-align:middle}
+.ch button.wide{grid-column:1/-1;background:#ffd98a}
 .hide{display:none}
 .big{margin-top:14px;padding:14px 34px;border:2px solid #b9812f;border-radius:999px;background:#ffd98a;font-size:21px;font-weight:800}
 </style>
@@ -41,6 +49,9 @@ button,a.back{font-family:inherit;cursor:pointer;touch-action:manipulation;color
   <div style="clear:both"></div>
   <h1>분수·소수 마스터</h1>
   <p class="sub">고학년을 위한 도전 과정이에요.</p>
+  <button class="game" data-g="paint">똑같이 나누고 색칠하기</button>
+  <button class="game" data-g="name">분수 알기</button>
+  <button class="game" data-g="equal">똑같이 나눈 것 찾기</button>
   <button class="game" data-g="cmp">분수 크기 비교</button>
   <button class="game" data-g="calc">분수 덧셈·뺄셈</button>
   <button class="game" data-g="dec">소수 크기 비교</button>
@@ -65,7 +76,37 @@ function fr(n,d){return '<span class="fr"><b>'+n+'</b><b>'+d+'</b></span>'}
 function mixed(n,d){var w=Math.floor(n/d),r=n%d;if(!w)return fr(n,d);if(!r)return String(w);return '<span class="mx">'+w+fr(r,d)+'</span>'}
 function sign(a,b){return a>b?'>':a<b?'<':'='}
 function bar(n,d){var s='<div class="bar">';for(var i=0;i<d;i++)s+='<i'+(i<n?' class="on"':'')+'></i>';return s+'</div>'}
+/* 도형 그림: w=조각별 크기 비율, on=색칠할 조각 */
+function pt(t,R){var a=t*2*Math.PI-Math.PI/2;return (60+R*Math.cos(a)).toFixed(1)+' '+(60+R*Math.sin(a)).toFixed(1)}
+function shape(kind,w,on){
+  var tot=w.reduce(function(x,y){return x+y},0),s='',acc=0;
+  w.forEach(function(v,i){
+    var from=acc/tot,to=(acc+=v)/tot,d,k;
+    if(kind==='rect'){d='M'+(8+104*from).toFixed(1)+' 22H'+(8+104*to).toFixed(1)+'V98H'+(8+104*from).toFixed(1)+'Z'}
+    else if(kind==='oct'){d='M60 60';for(k=Math.round(from*8);k<=Math.round(to*8);k++)d+='L'+pt(k/8+1/16,54);d+='Z'}
+    else{d='M60 60L'+pt(from,54)+'A54 54 0 '+(to-from>.5?1:0)+' 1 '+pt(to,54)+'Z'}
+    s+='<path class="sh'+(on.indexOf(i)>=0?' on':'')+'" d="'+d+'"/>';
+  });
+  return '<svg viewBox="0 0 120 120">'+s+'</svg>';
+}
+function same(n){var w=[];while(n--)w.push(1);return w}
+function uneven(n){var w=same(n),i=rnd(0,n-1),j=(i+rnd(1,n-1))%n;w[i]=1.7;w[j]=.3;return w}
+function some(n,k){var l=[];for(var i=0;i<n;i++)l.push(i);return shuffle(l).slice(0,k)}
 var make={
+  paint:function(){
+    var n=[2,4,8][rnd(0,2)],k=rnd(1,n-1);
+    return {q:'<span>전체 '+n+'조각 중 '+k+'조각</span>'+shape('oct',same(n),[]),paint:k,opts:[],tip:k+'조각을 색칠해 봐요',good:fr(k,n)+' · '+n+'분의 '+k};
+  },
+  name:function(){
+    var kind=['circle','rect','oct'][rnd(0,2)],n=kind==='oct'?[2,4,8][rnd(0,2)]:rnd(2,8),k=rnd(1,n-1),opts=[fr(k,n)];
+    var cand=[fr(n,k),fr(n-k,n),fr(k,n+1),fr(k+1,n),fr(k,n+2),fr(k+2,n+1)];
+    for(var i=0;i<cand.length&&opts.length<4;i++)if(opts.indexOf(cand[i])<0)opts.push(cand[i]);
+    return {q:'<span>색칠한 부분은?</span>'+shape(kind,same(n),some(n,k)),ans:fr(k,n),opts:shuffle(opts),html:true,tip:'아래는 전체 조각 수, 위는 색칠한 조각 수예요',good:n+'분의 '+k};
+  },
+  equal:function(){
+    var kind=Math.random()<.5?'circle':'rect',n=rnd(3,6),ans=shape(kind,same(n),[]);
+    return {q:'<span>똑같이 '+n+'조각으로 나눈 것은?</span>',ans:ans,opts:shuffle([ans,shape(kind,uneven(n),[]),shape(kind,same(n+1),[]),shape(kind,uneven(n),[])]),html:true,tip:'조각의 크기가 모두 같고 '+n+'개여야 해요',good:'모양과 크기가 똑같아요'};
+  },
   cmp:function(){
     var a,b,c,d,k=rnd(1,4);
     if(k===1){b=d=rnd(4,12);a=rnd(1,b-1);do{c=rnd(1,b-1)}while(c===a)}
@@ -93,27 +134,49 @@ var make={
     return {q:'<span>'+sx+'</span><span class="box">?</span><span>'+sy+'</span>',ans:sign(x,y),opts:['>','=','<'],hint:'',tip:'소수점을 맞추고 높은 자리부터 비교해요'};
   }
 };
+var ac=null;
+/* 효과음: 음 높이가 미끄러지는 합성음 (외부 파일 없음) */
+function sl(a,b,type,at,dur,vol){try{var C=window.AudioContext||window.webkitAudioContext;ac=ac||new C();if(ac.state==='suspended')ac.resume();
+  var t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+dur);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol||.25,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function yay(){sl(200,900,'sine',0,.18);[784,988,1175,1568].forEach(function(f,i){sl(f,f*1.06,'triangle',.16+i*.07,.12)});sl(1800,3200,'sine',.46,.22,.15)}
+function boing(){sl(380,130,'square',0,.16,.12);sl(130,320,'square',.16,.12,.12);sl(320,90,'square',.28,.3,.12)}
+function party(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){sl(f*.94,f,'triangle',i*.13,i===6?.6:.14,.28)});[0,1,2,3,4].forEach(function(i){sl(1500+i*300,3000+i*300,'sine',1.1+i*.09,.14,.1)})}
 function next(){
   if(no>=TOTAL)return end();
   no++;missed=false;var prev=cur&&cur.q;do{cur=make[game]()}while(cur.q===prev);
-  $('count').textContent=no+' / '+TOTAL;$('q').innerHTML=cur.q;$('bars').innerHTML='';$('msg').textContent='';
+  $('count').textContent=no+' / '+TOTAL;$('q').innerHTML=cur.q;$('bars').innerHTML='';$('msg').textContent='';$('q').className='q'+(game==='paint'||game==='name'||game==='equal'?' col':'')+(cur.paint?' paint':'');
   var ch=$('ch');ch.innerHTML='';ch.className='ch'+(cur.opts.length===3?' three':'');
   cur.opts.forEach(function(o){
     var b=document.createElement('button');
-    if(game==='calc')b.innerHTML=o;else b.textContent=o;
+    if(game==='calc'||cur.html)b.innerHTML=o;else b.textContent=o;
     b.onclick=function(){pick(b,o)};ch.appendChild(b);
   });
+  if(cur.paint)painter(ch);
+}
+function painter(ch){
+  var parts=$('q').querySelectorAll('.sh'),done=document.createElement('button'),over=false;
+  [].forEach.call(parts,function(x){x.onclick=function(){if(over)return;x.classList.toggle('on');sl(500,800,'sine',0,.07,.15)}});
+  done.textContent='다 색칠했어요';done.className='wide';ch.appendChild(done);
+  done.onclick=function(){
+    if($('q').querySelectorAll('.sh.on').length===cur.paint){over=true;done.disabled=true;done.className='wide ok';good()}
+    else{if(!missed){missed=true;wrong++}boing();$('msg').textContent=cur.tip}
+  };
+}
+function good(){
+  yay();$('msg').innerHTML='맞아요! '+(cur.good||'');timer=setTimeout(next,cur.good?2000:900);
 }
 function pick(b,o){
   if(o===cur.ans){
     [].forEach.call($('ch').children,function(x){x.disabled=true});
-    b.className='ok';$('msg').textContent='맞아요!';timer=setTimeout(next,900);
+    b.className='ok';good();
   }else{
     if(!missed){missed=true;wrong++}
-    b.className='no';b.disabled=true;$('msg').textContent=cur.tip;$('bars').innerHTML=cur.hint;
+    b.className='no';b.disabled=true;boing();$('msg').textContent=cur.tip;$('bars').innerHTML=cur.hint||'';
   }
 }
 function end(){
+  party();$('q').className='q';
   $('q').innerHTML='<span>'+(TOTAL-wrong)+' / '+TOTAL+'</span>';$('bars').innerHTML='';$('ch').innerHTML='';
   $('msg').textContent='한 번에 맞힌 문제예요. 잘했어요!';$('again').classList.remove('hide');
 }
