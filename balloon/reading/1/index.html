@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>First Reading 1</title>
 <style>
 *{box-sizing:border-box}
@@ -18,49 +18,16 @@ h2{margin:0 0 14px;font-size:20px}
 .ko .s span{display:block}
 .s.on{background:#fff0b8}
 #msg{color:#a33}
+.go{display:block;margin:0 0 18px;padding:26px 16px;border-bottom:6px solid #8e1f34;border-radius:18px;background:#d63b55;color:#fff;text-align:center;font-size:clamp(22px,7vw,30px);font-weight:700;text-decoration:none}
+.go small{display:block;margin-top:4px;font-size:16px;font-weight:400}
 </style>
 </head>
 <body>
 <main>
 <a class="back" href="../">← 목록으로</a>
 <h1>First Reading 1</h1>
-<h2>Tom and Bunny</h2>
-<button type="button" class="ctl" id="all">▶ 전체 듣기</button>
-<button type="button" class="ctl" id="ko" aria-pressed="false">뜻 보기</button>
-<p id="msg" role="status"></p>
-<div id="list">
-<button type="button" class="s">Tom and Bunny play tag.<span>톰과 버니가 술래잡기를 해요.</span></button>
-<button type="button" class="s">Bunny can run.<span>버니는 달릴 수 있어요.</span></button>
-<button type="button" class="s">Bunny hops on the mat.<span>버니가 매트 위에서 깡충 뛰어요.</span></button>
-<button type="button" class="s">Tom runs to the mat.<span>톰이 매트로 달려가요.</span></button>
-<button type="button" class="s">Tom tags Bunny.<span>톰이 버니를 잡아요.</span></button>
-<button type="button" class="s">What fun on the mat!<span>매트 위에서 정말 재미있어요!</span></button>
-</div>
+<a class="go" href="unit1/">Unit 1<small>Tom and Bunny</small></a>
+<a class="go" href="unit2/">Unit 2<small>Meg the Hen</small></a>
 </main>
-<script>
-(function(){
-var list=document.getElementById('list'),items=list.querySelectorAll('.s'),msg=document.getElementById('msg'),ko=document.getElementById('ko');
-var tts=window.speechSynthesis;
-function play(els){
-  if(!tts){msg.textContent='이 브라우저는 읽어주기를 지원하지 않아요. 크롬이나 사파리에서 열어 주세요.';return}
-  tts.cancel();
-  Array.prototype.forEach.call(items,function(e){e.classList.remove('on')});
-  Array.prototype.forEach.call(els,function(e){
-    var u=new SpeechSynthesisUtterance(e.firstChild.textContent);
-    u.lang='en-US';u.rate=0.75;
-    u.onstart=function(){e.classList.add('on')};
-    u.onend=u.onerror=function(){e.classList.remove('on')};
-    tts.speak(u);
-  });
-}
-Array.prototype.forEach.call(items,function(e){e.onclick=function(){play([e])}});
-document.getElementById('all').onclick=function(){play(items)};
-ko.onclick=function(){
-  var on=list.classList.toggle('ko');
-  ko.setAttribute('aria-pressed',on);ko.textContent=on?'뜻 숨기기':'뜻 보기';
-};
-window.addEventListener('pagehide',function(){if(tts)tts.cancel()});
-})();
-</script>
 </body>
 </html>
