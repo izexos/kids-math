@@ -47,7 +47,7 @@ function play(els){
   Array.prototype.forEach.call(items,function(e){e.classList.remove('on')});
   Array.prototype.forEach.call(els,function(e){
     var u=new SpeechSynthesisUtterance(e.firstChild.textContent);
-    u.lang='en-US';u.rate=0.75;
+    u.lang='en-US';u.rate=0.55;
     u.onstart=function(){e.classList.add('on')};
     u.onend=u.onerror=function(){e.classList.remove('on')};
     tts.speak(u);
