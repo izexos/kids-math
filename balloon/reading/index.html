@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>First Reading</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdf6e3;color:#222;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.back,.ctl{display:inline-block;padding:10px 18px;border:2px solid #b78a56;border-radius:999px;background:#fffaf0;color:#4e3420;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+h1{font-size:clamp(26px,8vw,36px);margin:18px 0 4px;color:#b8324a}
+h2{margin:0 0 14px;font-size:20px}
+.ctl{margin:0 6px 12px 0}
+.s{display:block;width:100%;margin:0 0 10px;padding:14px 16px;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(120,80,30,.14);text-align:left;font-family:inherit;font-size:clamp(20px,6vw,28px);font-weight:700;color:#222;cursor:pointer}
+.s span{display:none;margin-top:6px;font-size:17px;font-weight:400;color:#666}
+.ko .s span{display:block}
+.s.on{background:#fff0b8}
+#msg{color:#a33}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← 처음으로</a>
+<h1>First Reading</h1>
+<h2>Tom and Bunny</h2>
+<button type="button" class="ctl" id="all">▶ 전체 듣기</button>
+<button type="button" class="ctl" id="ko" aria-pressed="false">뜻 보기</button>
+<p id="msg" role="status"></p>
+<div id="list">
+<button type="button" class="s">Tom and Bunny play tag.<span>톰과 버니가 술래잡기를 해요.</span></button>
+<button type="button" class="s">Bunny can run.<span>버니는 달릴 수 있어요.</span></button>
+<button type="button" class="s">Bunny hops on the mat.<span>버니가 매트 위에서 깡충 뛰어요.</span></button>
+<button type="button" class="s">Tom runs to the mat.<span>톰이 매트로 달려가요.</span></button>
+<button type="button" class="s">Tom tags Bunny.<span>톰이 버니를 잡아요.</span></button>
+<button type="button" class="s">What fun on the mat!<span>매트 위에서 정말 재미있어요!</span></button>
+</div>
+</main>
+<script>
+(function(){
+var list=document.getElementById('list'),items=list.querySelectorAll('.s'),msg=document.getElementById('msg'),ko=document.getElementById('ko');
+var tts=window.speechSynthesis;
+function play(els){
+  if(!tts){msg.textContent='이 브라우저는 읽어주기를 지원하지 않아요. 크롬이나 사파리에서 열어 주세요.';return}
+  tts.cancel();
+  Array.prototype.forEach.call(items,function(e){e.classList.remove('on')});
+  Array.prototype.forEach.call(els,function(e){
+    var u=new SpeechSynthesisUtterance(e.firstChild.textContent);
+    u.lang='en-US';u.rate=0.75;
+    u.onstart=function(){e.classList.add('on')};
+    u.onend=u.onerror=function(){e.classList.remove('on')};
+    tts.speak(u);
+  });
+}
+Array.prototype.forEach.call(items,function(e){e.onclick=function(){play([e])}});
+document.getElementById('all').onclick=function(){play(items)};
+ko.onclick=function(){
+  var on=list.classList.toggle('ko');
+  ko.setAttribute('aria-pressed',on);ko.textContent=on?'뜻 숨기기':'뜻 보기';
+};
+window.addEventListener('pagehide',function(){if(tts)tts.cancel()});
+})();
+</script>
+</body>
+</html>
