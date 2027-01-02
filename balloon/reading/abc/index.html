@@ -54,18 +54,18 @@ h1{clear:both;font-size:clamp(26px,8vw,36px);margin:0;padding-top:14px;color:#b8
 <script>
 (function(){
 var letters='';
+var ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var SOUND='애 브 크 드 에 프 그 흐 이 즈 크 을 음 은 아 프 쿠 르 스 트 어 브 워 크스 여 즈'.split(' ');
 var $=function(id){return document.getElementById(id)};
 var bs=document.querySelectorAll('.b'),q=$('q'),msg=$('msg'),tts=window.speechSynthesis;
 var mode=0,answer='',last='',score=0,locked=false,timer=0;
 function say(){
   if(!tts||!answer)return;
   tts.cancel();
-  var u=new SpeechSynthesisUtterance(answer.toLowerCase());
+  var u=new SpeechSynthesisUtterance(answer==='A'?'ay':answer.toLowerCase());
   u.lang='en-US';u.rate=0.7;tts.speak(u);
-  if(answer==='H'){
-    var h=new SpeechSynthesisUtterance('흐');
-    h.lang='ko-KR';h.rate=0.7;tts.speak(h);
-  }
+  var h=new SpeechSynthesisUtterance(SOUND[ABC.indexOf(answer)]);
+  h.lang='ko-KR';h.rate=0.7;tts.speak(h);
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function next(){
