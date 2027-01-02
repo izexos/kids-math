@@ -49,6 +49,10 @@ function say(){
   tts.cancel();
   var u=new SpeechSynthesisUtterance(answer.toLowerCase());
   u.lang='en-US';u.rate=0.7;tts.speak(u);
+  if(answer==='H'){
+    var h=new SpeechSynthesisUtterance('흐');
+    h.lang='ko-KR';h.rate=0.7;tts.speak(h);
+  }
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function next(){
