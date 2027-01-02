@@ -18,6 +18,9 @@ h1{clear:both;font-size:clamp(26px,8vw,36px);margin:0;padding-top:14px;color:#b8
 #grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .b{padding:24px 0;border:0;border-radius:50% 50% 48% 48%;font-family:inherit;font-size:clamp(54px,18vw,96px);font-weight:800;color:#222;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 12px rgba(120,80,30,.2)}
 .b:nth-child(1){background:#f6b3a7}.b:nth-child(2){background:#bfe3f0}.b:nth-child(3){background:#cdeaa8}.b:nth-child(4){background:#ffe28f}
+.st{display:block;width:100%;margin:14px 0;padding:22px;border:0;border-radius:24px;background:#d63b55;color:#fff;font-family:inherit;font-size:28px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.st small{display:block;font-size:18px;font-weight:600}
+[hidden]{display:none}
 .b.no{opacity:.25}
 .b.ok{outline:6px solid #4c8a2f}
 #msg{min-height:1.6em;font-size:24px;font-weight:700;color:#4c8a2f}
@@ -28,6 +31,14 @@ h1{clear:both;font-size:clamp(26px,8vw,36px);margin:0;padding-top:14px;color:#b8
 <main>
 <a class="back" href="../">← 목록으로</a>
 <h1>ABC 단계</h1>
+<div id="menu">
+<button type="button" class="st" data-s="ABCDEFG">1단계<small>A ~ G</small></button>
+<button type="button" class="st" data-s="HIJKLMN">2단계<small>H ~ N</small></button>
+<button type="button" class="st" data-s="OPQRST">3단계<small>O ~ T</small></button>
+<button type="button" class="st" data-s="UVWXYZ">4단계<small>U ~ Z</small></button>
+</div>
+<div id="game" hidden>
+<p><button type="button" class="ctl" id="sel">단계 고르기</button></p>
 <p>
 <button type="button" class="ctl" id="m0" aria-pressed="true">듣고 찾기</button>
 <button type="button" class="ctl" id="m1" aria-pressed="false">대문자 · 소문자</button>
@@ -37,10 +48,11 @@ h1{clear:both;font-size:clamp(26px,8vw,36px);margin:0;padding-top:14px;color:#b8
 <p id="msg" role="status"></p>
 <div id="grid"><button type="button" class="b"></button><button type="button" class="b"></button><button type="button" class="b"></button><button type="button" class="b"></button></div>
 <p id="score">⭐ 0</p>
+</div>
 </main>
 <script>
 (function(){
-var ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var letters='';
 var $=function(id){return document.getElementById(id)};
 var bs=document.querySelectorAll('.b'),q=$('q'),msg=$('msg'),tts=window.speechSynthesis;
 var mode=0,answer='',last='',score=0,locked=false,timer=0;
@@ -57,7 +69,7 @@ function say(){
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function next(){
   clearTimeout(timer);locked=false;msg.textContent='';
-  var pool=shuffle(ABC.split('').filter(function(c){return c!==last}));
+  var pool=shuffle(letters.split('').filter(function(c){return c!==last}));
   answer=last=pool[0];
   var picks=shuffle(pool.slice(0,4));
   var listen=mode===0;
@@ -81,8 +93,12 @@ function setMode(m){mode=m;$('m0').setAttribute('aria-pressed',m===0);$('m1').se
 $('m0').onclick=function(){setMode(0)};
 $('m1').onclick=function(){setMode(1)};
 $('say').onclick=say;
+Array.prototype.forEach.call(document.querySelectorAll('.st'),function(b){b.onclick=function(){
+  letters=b.dataset.s;last='';score=0;$('score').textContent='⭐ 0';
+  $('menu').hidden=true;$('game').hidden=false;setMode(0);
+}});
+$('sel').onclick=function(){clearTimeout(timer);if(tts)tts.cancel();$('game').hidden=true;$('menu').hidden=false};
 window.addEventListener('pagehide',function(){clearTimeout(timer);if(tts)tts.cancel()});
-next();
 })();
 </script>
 </body>
