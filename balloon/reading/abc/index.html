@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ABC 게임</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdf6e3;color:#222;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;word-break:keep-all;text-align:center}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.back,.ctl{display:inline-block;padding:10px 18px;border:2px solid #b78a56;border-radius:999px;background:#fffaf0;color:#4e3420;font-family:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.back{float:left}
+h1{clear:both;font-size:clamp(26px,8vw,36px);margin:0;padding-top:14px;color:#b8324a}
+.ctl[aria-pressed="true"]{background:#d63b55;border-color:#8e1f34;color:#fff}
+#q{margin:12px 0;font-size:clamp(64px,22vw,120px);font-weight:800;line-height:1.2;min-height:1.2em}
+#q.word{font-size:clamp(26px,8vw,40px)}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.b{padding:24px 0;border:0;border-radius:50% 50% 48% 48%;font-family:inherit;font-size:clamp(54px,18vw,96px);font-weight:800;color:#222;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 12px rgba(120,80,30,.2)}
+.b:nth-child(1){background:#f6b3a7}.b:nth-child(2){background:#bfe3f0}.b:nth-child(3){background:#cdeaa8}.b:nth-child(4){background:#ffe28f}
+.b.no{opacity:.25}
+.b.ok{outline:6px solid #4c8a2f}
+#msg{min-height:1.6em;font-size:24px;font-weight:700;color:#4c8a2f}
+#score{font-size:20px;color:#6a4526}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← 목록으로</a>
+<h1>ABC 게임</h1>
+<p>
+<button type="button" class="ctl" id="m0" aria-pressed="true">듣고 찾기</button>
+<button type="button" class="ctl" id="m1" aria-pressed="false">대문자 · 소문자</button>
+</p>
+<div id="q" class="word"></div>
+<button type="button" class="ctl" id="say">🔊 다시 듣기</button>
+<p id="msg" role="status"></p>
+<div id="grid"><button type="button" class="b"></button><button type="button" class="b"></button><button type="button" class="b"></button><button type="button" class="b"></button></div>
+<p id="score">⭐ 0</p>
+</main>
+<script>
+(function(){
+var ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+var $=function(id){return document.getElementById(id)};
+var bs=document.querySelectorAll('.b'),q=$('q'),msg=$('msg'),tts=window.speechSynthesis;
+var mode=0,answer='',last='',score=0,locked=false,timer=0;
+function say(){
+  if(!tts||!answer)return;
+  tts.cancel();
+  var u=new SpeechSynthesisUtterance(answer.toLowerCase());
+  u.lang='en-US';u.rate=0.7;tts.speak(u);
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function next(){
+  clearTimeout(timer);locked=false;msg.textContent='';
+  var pool=shuffle(ABC.split('').filter(function(c){return c!==last}));
+  answer=last=pool[0];
+  var picks=shuffle(pool.slice(0,4));
+  var listen=mode===0;
+  q.className=listen?'word':'';
+  q.textContent=listen?(tts?'잘 듣고 골라요!':answer+' 를 찾아요!'):answer;
+  Array.prototype.forEach.call(bs,function(b,i){
+    b.className='b';b.dataset.c=picks[i];
+    b.textContent=mode===1?picks[i].toLowerCase():picks[i];
+  });
+  if(listen)say();
+}
+Array.prototype.forEach.call(bs,function(b){b.onclick=function(){
+  if(locked||b.classList.contains('no'))return;
+  if(b.dataset.c===answer){
+    locked=true;b.classList.add('ok');msg.textContent='딩동댕! 👏';
+    $('score').textContent='⭐ '+(++score);
+    say();timer=setTimeout(next,1400);
+  }else{b.classList.add('no');msg.textContent='다시 골라 봐요';say()}
+}});
+function setMode(m){mode=m;$('m0').setAttribute('aria-pressed',m===0);$('m1').setAttribute('aria-pressed',m===1);next()}
+$('m0').onclick=function(){setMode(0)};
+$('m1').onclick=function(){setMode(1)};
+$('say').onclick=say;
+window.addEventListener('pagehide',function(){clearTimeout(timer);if(tts)tts.cancel()});
+next();
+})();
+</script>
+</body>
+</html>
